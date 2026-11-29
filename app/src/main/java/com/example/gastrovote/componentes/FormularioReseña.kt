@@ -44,7 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.gastrovote.R
-import com.example.gastrovote.ReseñaPublicada
+import com.example.gastrovote.modelo.ReseñaPublicada
 
 
 @OptIn(ExperimentalMaterial3Api::class)

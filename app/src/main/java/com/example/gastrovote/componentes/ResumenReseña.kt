@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.gastrovote.R
-import com.example.gastrovote.ReseñaPublicada
+import com.example.gastrovote.modelo.ReseñaPublicada
 
 @Composable
 fun ResumenReseña(reseña: ReseñaPublicada) {
