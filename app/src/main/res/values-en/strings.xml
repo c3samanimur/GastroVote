@@ -76,4 +76,8 @@
     <string name="volver">Back</string>
     <string name="favorito">You checked this tapa as favourite</string>
     <string name="resenado">You like this tapa</string>
+    <string name="llamar">CALL</string>
+    <string name="web">WEB</string>
+    <string name="c_mo_llegar">DIRECTIONS</string>
+    <string name="compartir">SHARE</string>
 </resources>
