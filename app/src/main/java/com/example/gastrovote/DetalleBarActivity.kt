@@ -1,9 +1,15 @@
 package com.example.gastrovote
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +26,8 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -35,13 +43,18 @@ import com.example.gastrovote.componentes.BarraSuperior
 import com.example.gastrovote.ui.theme.GastroVoteTheme
 import com.example.gastrovote.componentes.FichaBar
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.IntentCompat
+import androidx.core.net.toUri
+import com.example.gastrovote.modelo.ReseñaPublicada
 
 class DetalleBarActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +74,21 @@ class DetalleBarActivity : ComponentActivity() {
                     val direccion = stringArrayResource(R.array.direcciones_bares)[indice]
                     val telefono = stringArrayResource(R.array.telefonos_bares)[indice]
                     var esFavorito by remember { mutableStateOf(false) }
+                    val context = LocalContext.current
+                    val web = stringArrayResource(R.array.webs_bares)[indice]
+                    var reseña by rememberSaveable {
+                        mutableStateOf<ReseñaPublicada?> (null)
+                    }
+
+                    val lanzador = rememberLauncherForActivityResult(
+                        ActivityResultContracts.StartActivityForResult()
+                    ) { resultado ->
+                        if(resultado.resultCode == Activity.RESULT_OK && resultado.data != null){
+                            reseña = IntentCompat.getSerializableExtra(
+                                resultado.data!!, Claves.EXTRA_RESENA, ReseñaPublicada::class.java
+                            )
+                        }
+                    }
 
                     Column(
                         modifier = Modifier
@@ -91,12 +119,21 @@ class DetalleBarActivity : ComponentActivity() {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Min),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 FilledTonalButton(
-                                    onClick = {},
-                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                    onClick = {
+                                        val intent = Intent(Intent.ACTION_DIAL, "tel:$telefono".toUri())
+                                        if(intent.resolveActivity(context.packageManager) != null){
+                                            context.startActivity(intent)
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
                                 ) {
                                     Text(
                                         text = stringResource(R.string.llamar).uppercase(),
@@ -106,8 +143,15 @@ class DetalleBarActivity : ComponentActivity() {
                                     )
                                 }
                                 FilledTonalButton(
-                                    onClick = {},
-                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                    onClick = {
+                                        val intent = Intent(Intent.ACTION_VIEW, web.toUri())
+                                        if(intent.resolveActivity(context.packageManager) != null){
+                                            context.startActivity(intent)
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
                                 ) {
                                     Text(
                                         text = stringResource(R.string.web).uppercase(),
@@ -118,12 +162,21 @@ class DetalleBarActivity : ComponentActivity() {
                                 }
                             }
                             Row(
-                                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Min),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 FilledTonalButton(
-                                    onClick = {},
-                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                    onClick = {
+                                        val intent = Intent(Intent.ACTION_VIEW, "geo:0,0?q=${Uri.encode(direccion)}".toUri())
+                                        if (intent.resolveActivity(context.packageManager) != null) {
+                                            context.startActivity(intent)
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
                                 ) {
                                     Text(
                                         text = stringResource(R.string.c_mo_llegar).uppercase(),
@@ -133,8 +186,17 @@ class DetalleBarActivity : ComponentActivity() {
                                     )
                                 }
                                 FilledTonalButton(
-                                    onClick = {},
-                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                    onClick = {
+                                        val intent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT,
+                                                "Estoy probando la $tapa de $nombre en la ruta de la tapa con GastroVote")
+                                        }
+                                        context.startActivity(Intent.createChooser(intent, "Compartir con..."))
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
                                 ) {
                                     Text(
                                         text = stringResource(R.string.compartir).uppercase(),
@@ -169,17 +231,33 @@ class DetalleBarActivity : ComponentActivity() {
                                 Column(
 
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-
+                                    var r = reseña
+                                    if(r == null){
+                                        Text(
+                                            text = stringResource(R.string.aun_no_resenado)
+                                        )
+                                    } else{
+                                        Text(r.tamaño + r.puntuacion)
+                                        Text("Precio Final: " + r.precioFinal)
                                     }
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
 
-                                    }
                                 }
+                            }
+                            Button(
+                                onClick = {
+                                    val intent = Intent(context, ResenaActivity::class.java)
+                                    intent.putExtra(Claves.EXTRA_INDICE_BAR, indice)
+                                    lanzador.launch(intent)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.secondary,
+                                    contentColor = MaterialTheme.colorScheme.onSecondary
+                                )
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.escribir_resena)
+                                )
                             }
                         }
                     }

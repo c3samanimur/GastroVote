@@ -1,5 +1,7 @@
 package com.example.gastrovote.modelo
 
+import java.io.Serializable
+
 data class ReseñaPublicada(
     val nombreBar: String,
     val nombreTapa: String,
@@ -14,4 +16,4 @@ data class ReseñaPublicada(
     val descuento: Boolean,
     val comentario: String,
     val precioFinal: Double
-)
+) : Serializable

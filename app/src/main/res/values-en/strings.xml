@@ -80,4 +80,7 @@
     <string name="web">WEB</string>
     <string name="c_mo_llegar">DIRECTIONS</string>
     <string name="compartir">SHARE</string>
+    <string name="aun_no_resenado">NOT YET REVIEWED</string>
+    <string name="title_activity_resena">ResenaActivity</string>
+    <string name="escribir_resena">WRITE REVIEW</string>
 </resources>

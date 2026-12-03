@@ -2,6 +2,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+    </queries>
+
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -33,6 +50,12 @@
             android:name=".DetalleBarActivity"
             android:exported="false"
             android:label="@string/title_activity_detalle_bar"
+            android:theme="@style/Theme.GastroVote"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ResenaActivity"
+            android:exported="false"
+            android:label="@string/title_activity_resena"
             android:theme="@style/Theme.GastroVote"
             android:windowSoftInputMode="adjustResize" />
     </application>

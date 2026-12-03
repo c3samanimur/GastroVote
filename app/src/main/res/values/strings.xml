@@ -161,4 +161,7 @@
     <string name="web">WEB</string>
     <string name="c_mo_llegar">CÓMO LLEGAR</string>
     <string name="compartir">COMPARTIR</string>
+    <string name="aun_no_resenado">AUN NO RESEÑADO</string>
+    <string name="title_activity_resena">ResenaActivity</string>
+    <string name="escribir_resena">ESCRIBIR RESEÑA</string>
 </resources>

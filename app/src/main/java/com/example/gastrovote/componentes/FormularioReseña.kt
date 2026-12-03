@@ -1,6 +1,8 @@
 package com.example.gastrovote.componentes
 
+import android.R.attr.text
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,11 +30,13 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,11 +56,12 @@ import com.example.gastrovote.modelo.ReseñaPublicada
 @Composable
 fun TuReseña(
     indiceActual: Int,
-    onPublicar: (ReseñaPublicada) -> Unit
+    onPublicar: (ReseñaPublicada) -> Unit,
+    onDescartar: () -> Unit
 ) {
-    var tamaño by remember { mutableStateOf("Tapa") }
-    var puntuacion by remember { mutableStateOf(0) }
-    var barraDeslizadora by remember { mutableStateOf(5f) }
+    var tamaño by rememberSaveable { mutableStateOf("Tapa") }
+    var puntuacion by rememberSaveable { mutableStateOf(0) }
+    var barraDeslizadora by rememberSaveable { mutableStateOf(5f) }
 
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -97,7 +103,8 @@ fun TuReseña(
             puntuacion = 0
             barraDeslizadora = 5f
         },
-        onPublicar = onPublicar
+        onPublicar = onPublicar,
+        onDescartar = onDescartar
 
     )
 }
@@ -110,17 +117,18 @@ private fun TuReseñaAbajo(
     puntuacion: Int,
     barraDeslizadora: Float,
     onLimpiar: () -> Unit,
-    onPublicar: (ReseñaPublicada) -> Unit
+    onPublicar: (ReseñaPublicada) -> Unit,
+    onDescartar: () -> Unit
 ) {
-    var vegetariana by remember { mutableStateOf(false) }
-    var sinGluten by remember { mutableStateOf(false) }
-    var picante by remember { mutableStateOf(false) }
-    var meGusta by remember { mutableStateOf(false) }
-    var descuento by remember { mutableStateOf(false) }
-    var reseña by remember { mutableStateOf("") }
+    var vegetariana by rememberSaveable { mutableStateOf(false) }
+    var sinGluten by rememberSaveable { mutableStateOf(false) }
+    var picante by rememberSaveable { mutableStateOf(false) }
+    var meGusta by rememberSaveable { mutableStateOf(false) }
+    var descuento by rememberSaveable { mutableStateOf(false) }
+    var reseña by rememberSaveable { mutableStateOf("") }
     var contexto = LocalContext.current
-    var mostrarReseña by remember { mutableStateOf(false) }
-    var dialogo by remember { mutableStateOf(false) }
+    var mostrarReseña by rememberSaveable { mutableStateOf(false) }
+    var dialogo by rememberSaveable { mutableStateOf(false) }
 
     val nombreBares = stringArrayResource(id = R.array.nombres_bares)
     val tapasBares = stringArrayResource(id = R.array.tapas_bares)
@@ -182,6 +190,41 @@ private fun TuReseñaAbajo(
             Toast.makeText(contexto, R.string.resena_publicada, Toast.LENGTH_SHORT).show()
         }
 
+    }
+    var dialogoIncompleto by rememberSaveable { mutableStateOf(false)}
+
+    val formIncompleto = puntuacion != 0 || tamaño != "Tapa" || barraDeslizadora != 5f || vegetariana || sinGluten || picante || meGusta || descuento || reseña.isNotEmpty()
+
+    BackHandler(enabled = formIncompleto) {
+        dialogo = true
+    }
+
+    if(dialogoIncompleto){
+        AlertDialog(
+            onDismissRequest = {
+                dialogoIncompleto = false
+            },
+            title = {Text("¿Desea descartar la reseña?")},
+            text = { Text("Perderas TODO lo que has escrito")},
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        dialogoIncompleto = false
+                        onDescartar()
+                    }
+                ) {
+                    Text("Descartar")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {dialogoIncompleto = false}
+                ) {
+                    Text("Cancelar")
+                }
+            }
+
+        )
     }
     Column(
         modifier = Modifier.fillMaxWidth()
