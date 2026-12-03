@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
+import com.example.gastrovote.componentes.Conexion
+import com.example.gastrovote.componentes.comprobarTipoConexion
 import com.example.gastrovote.modelo.ReseñaPublicada
 
 class DetalleBarActivity : ComponentActivity() {
@@ -76,6 +78,8 @@ class DetalleBarActivity : ComponentActivity() {
                     var esFavorito by remember { mutableStateOf(false) }
                     val context = LocalContext.current
                     val web = stringArrayResource(R.array.webs_bares)[indice]
+                    val conexion = remember {comprobarTipoConexion(context)}
+                    val hayConexion = conexion != Conexion.NINGUNA
                     var reseña by rememberSaveable {
                         mutableStateOf<ReseñaPublicada?> (null)
                     }
@@ -149,6 +153,7 @@ class DetalleBarActivity : ComponentActivity() {
                                             context.startActivity(intent)
                                         }
                                     },
+                                    enabled = hayConexion,
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
@@ -239,6 +244,13 @@ class DetalleBarActivity : ComponentActivity() {
                                     } else{
                                         Text(r.tamaño + r.puntuacion)
                                         Text("Precio Final: " + r.precioFinal)
+                                        Text(
+                                            when(conexion){
+                                                Conexion.NINGUNA -> "Sin conexión"
+                                                Conexion.WIFI -> "Conectado por WIFI"
+                                                Conexion.DATOS -> "Conectado por datos"
+                                            }
+                                        )
                                     }
 
                                 }

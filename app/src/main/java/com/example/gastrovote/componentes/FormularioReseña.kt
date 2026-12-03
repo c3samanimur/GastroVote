@@ -196,7 +196,7 @@ private fun TuReseñaAbajo(
     val formIncompleto = puntuacion != 0 || tamaño != "Tapa" || barraDeslizadora != 5f || vegetariana || sinGluten || picante || meGusta || descuento || reseña.isNotEmpty()
 
     BackHandler(enabled = formIncompleto) {
-        dialogo = true
+        dialogoIncompleto = true
     }
 
     if(dialogoIncompleto){

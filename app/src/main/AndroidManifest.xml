@@ -5,14 +5,17 @@
     <queries>
         <intent>
             <action android:name="android.intent.action.DIAL" />
+
             <data android:scheme="tel" />
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
+
             <data android:scheme="https" />
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
+
             <data android:scheme="geo" />
         </intent>
     </queries>
@@ -56,6 +59,12 @@
             android:name=".ResenaActivity"
             android:exported="false"
             android:label="@string/title_activity_resena"
+            android:theme="@style/Theme.GastroVote"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".componentes.Conexion"
+            android:exported="false"
+            android:label="@string/title_activity_conexion"
             android:theme="@style/Theme.GastroVote"
             android:windowSoftInputMode="adjustResize" />
     </application>
