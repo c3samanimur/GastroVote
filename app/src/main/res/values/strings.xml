@@ -164,5 +164,7 @@
     <string name="aun_no_resenado">AUN NO RESEÑADO</string>
     <string name="title_activity_resena">ResenaActivity</string>
     <string name="escribir_resena">ESCRIBIR RESEÑA</string>
-    <string name="title_activity_conexion">Conexion</string>
+    <string name="sin_conexion">Sin conexión</string>
+    <string name="conectado_por_wifi">Conectado por WIFI</string>
+    <string name="conectado_por_datos">Conectado por datos</string>
 </resources>

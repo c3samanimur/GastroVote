@@ -17,6 +17,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gastrovote.componentes.BarraSuperior
 import com.example.gastrovote.componentes.Cabecera
+import com.example.gastrovote.componentes.Conexion
+import com.example.gastrovote.componentes.comprobarTipoConexion
 import com.example.gastrovote.ui.theme.GastroVoteTheme
 
 class MainActivity : ComponentActivity() {
@@ -50,7 +53,8 @@ fun Pantalla(modifier: Modifier) {
     val contexto = LocalContext.current
     val totalBares = stringArrayResource(R.array.nombres_bares).size
     val baresResenados = 0
-
+    val conexion = remember { comprobarTipoConexion(contexto) }
+    val hayConexion = conexion != Conexion.NINGUNA
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -78,6 +82,16 @@ fun Pantalla(modifier: Modifier) {
             ) {
                 Text(stringResource(R.string.ver_la_ruta))
             }
+
+            Text(
+                when(conexion){
+                    Conexion.WIFI -> stringResource(R.string.conectado_por_wifi)
+                    Conexion.DATOS -> stringResource(R.string.conectado_por_datos)
+                    Conexion.NINGUNA -> stringResource(R.string.sin_conexion)
+                },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                fontWeight = FontWeight.ExtraBold
+            )
         }
     }
 }

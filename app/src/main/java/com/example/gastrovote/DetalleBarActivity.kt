@@ -45,10 +45,12 @@ import com.example.gastrovote.componentes.FichaBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -122,6 +124,17 @@ class DetalleBarActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    when(conexion){
+                                        Conexion.NINGUNA -> stringResource(R.string.sin_conexion)
+                                        Conexion.WIFI -> stringResource(R.string.conectado_por_wifi)
+                                        Conexion.DATOS -> stringResource(R.string.conectado_por_datos)
+                                    }
+                                )
+                            }
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -244,13 +257,6 @@ class DetalleBarActivity : ComponentActivity() {
                                     } else{
                                         Text(r.tamaño + r.puntuacion)
                                         Text("Precio Final: " + r.precioFinal)
-                                        Text(
-                                            when(conexion){
-                                                Conexion.NINGUNA -> "Sin conexión"
-                                                Conexion.WIFI -> "Conectado por WIFI"
-                                                Conexion.DATOS -> "Conectado por datos"
-                                            }
-                                        )
                                     }
 
                                 }
