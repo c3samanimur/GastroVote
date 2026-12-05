@@ -57,7 +57,10 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import com.example.gastrovote.componentes.Conexion
+import com.example.gastrovote.componentes.cambiarFav
+import com.example.gastrovote.componentes.cambiarResenados
 import com.example.gastrovote.componentes.comprobarTipoConexion
+import com.example.gastrovote.componentes.leerFavoritos
 import com.example.gastrovote.modelo.ReseñaPublicada
 
 class DetalleBarActivity : ComponentActivity() {
@@ -77,8 +80,8 @@ class DetalleBarActivity : ComponentActivity() {
                     val puntuacion = stringArrayResource(R.array.puntuacionesEstrella)[indice].toIntOrNull() ?: 0
                     val direccion = stringArrayResource(R.array.direcciones_bares)[indice]
                     val telefono = stringArrayResource(R.array.telefonos_bares)[indice]
-                    var esFavorito by remember { mutableStateOf(false) }
                     val context = LocalContext.current
+                    var esFavorito by remember { mutableStateOf(indice in leerFavoritos(context)) }
                     val web = stringArrayResource(R.array.webs_bares)[indice]
                     val conexion = remember {comprobarTipoConexion(context)}
                     val hayConexion = conexion != Conexion.NINGUNA
@@ -93,6 +96,7 @@ class DetalleBarActivity : ComponentActivity() {
                             reseña = IntentCompat.getSerializableExtra(
                                 resultado.data!!, Claves.EXTRA_RESENA, ReseñaPublicada::class.java
                             )
+                            cambiarResenados(context, indice)
                         }
                     }
 
@@ -107,7 +111,10 @@ class DetalleBarActivity : ComponentActivity() {
                             precioTapa = precio,
                             puntuacion = puntuacion,
                             esFav = esFavorito,
-                            onAlternarFav = { esFavorito = !esFavorito }
+                            onAlternarFav = {
+                                esFavorito = !esFavorito
+                                cambiarFav(context, indice, esFavorito)
+                            }
                         )
 
                         Row(

@@ -12,12 +12,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.gastrovote.componentes.BarraSuperior
 import com.example.gastrovote.componentes.FilaBares
+import com.example.gastrovote.componentes.leerFavoritos
+import com.example.gastrovote.componentes.leerResenados
 import com.example.gastrovote.ui.theme.GastroVoteTheme
 
 class RutaActivity : ComponentActivity() {
@@ -37,8 +45,13 @@ class RutaActivity : ComponentActivity() {
                 ) { innerPadding ->
                     val nombreBar = stringArrayResource(R.array.nombres_bares)
                     val tapa = stringArrayResource(R.array.tapas_bares)
-                    val resenados = List(nombreBar.size) { false }
-                    val favoritos = List(nombreBar.size) { false }
+                    var resenados by remember { mutableStateOf(leerResenados(this@RutaActivity)) }
+                    var favoritos by remember { mutableStateOf(leerFavoritos(this@RutaActivity)) }
+
+                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+                        resenados = leerResenados(this@RutaActivity)
+                        favoritos = leerFavoritos(this@RutaActivity)
+                    }
 
                     Column(
                         modifier = Modifier
@@ -52,8 +65,8 @@ class RutaActivity : ComponentActivity() {
                             FilaBares(
                                 nombreBar = nombre,
                                 tapa = tapa[indice],
-                                resenado = resenados[indice],
-                                favorito = favoritos[indice],
+                                resenado = indice in resenados,
+                                favorito = indice in favoritos,
                                 onClick = { abrirFicha(indice) }
                             )
                         }

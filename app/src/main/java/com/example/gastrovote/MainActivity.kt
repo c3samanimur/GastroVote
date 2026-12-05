@@ -17,7 +17,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -25,10 +28,13 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.gastrovote.componentes.BarraSuperior
 import com.example.gastrovote.componentes.Cabecera
 import com.example.gastrovote.componentes.Conexion
 import com.example.gastrovote.componentes.comprobarTipoConexion
+import com.example.gastrovote.componentes.leerResenados
 import com.example.gastrovote.ui.theme.GastroVoteTheme
 
 class MainActivity : ComponentActivity() {
@@ -52,7 +58,11 @@ class MainActivity : ComponentActivity() {
 fun Pantalla(modifier: Modifier) {
     val contexto = LocalContext.current
     val totalBares = stringArrayResource(R.array.nombres_bares).size
-    val baresResenados = 0
+    var baresResenados by remember { mutableStateOf(leerResenados(contexto).size) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        baresResenados = leerResenados(contexto).size
+    }
     val conexion = remember { comprobarTipoConexion(contexto) }
     val hayConexion = conexion != Conexion.NINGUNA
     Column(
