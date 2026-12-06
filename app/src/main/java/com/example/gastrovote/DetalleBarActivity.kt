@@ -114,13 +114,13 @@ class DetalleBarActivity : ComponentActivity() {
                                 val total = resources.getStringArray(R.array.nombres_bares).size
                                 mostrarNotificacion(
                                     context, 1,
-                                    getString(R.string.notif_resena_publicada, actuales, total)
+                                    getString(R.string.notif_resena_publicada, actuales, total), indice
                                 )
                                 if (actuales == total) {
                                     mostrarNotificacion(
                                         context,
                                         2,
-                                        getString(R.string.notif_ruta_completada)
+                                        getString(R.string.notif_ruta_completada), indice
                                     )
                                 }
                             }
@@ -248,19 +248,13 @@ class DetalleBarActivity : ComponentActivity() {
                                     onClick = {
                                         val intent = Intent(Intent.ACTION_SEND).apply {
                                             type = "text/plain"
-                                            putExtra(
-                                                Intent.EXTRA_TEXT,
-                                                getString(R.string.compartir_bar, tapa, nombre)
+                                            putExtra(Intent.EXTRA_TEXT, getString(R.string.compartir_bar, tapa, nombre))
+                                        }
+                                        if (intent.resolveActivity(context.packageManager) != null) {
+                                            context.startActivity(
+                                                Intent.createChooser(intent, getString(R.string.compartir_con))
                                             )
                                         }
-                                        context.startActivity(
-                                            Intent.createChooser(
-                                                intent,
-                                                getString(
-                                                    R.string.compartir_con
-                                                )
-                                            )
-                                        )
                                     },
                                     modifier = Modifier
                                         .weight(1f)
