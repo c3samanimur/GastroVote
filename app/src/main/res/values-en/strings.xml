@@ -86,4 +86,13 @@
     <string name="sin_conexion">Without connection</string>
     <string name="conectado_por_wifi">Connected via WIFI</string>
     <string name="conectado_por_datos">Connected via Mobile data</string>
+    <string name="guardar_nombre">Save name</string>
+    <string name="nombre_cambiado">New name saved!</string>
+    <string name="tu_nombre">"Your name: "</string>
+    <string name="mas_opciones">More options</string>
+    <string name="menu_ajustes">Settings</string>
+    <string name="menu_acerca_de">About</string>
+    <string name="menu_compartir">Share GastroVote</string>
+    <string name="texto_compartir_app">I\'m doing the tapas route with GastroVote! Give it a try</string>
+    <string name="recibir_notificaciones">Receive notifications</string>
 </resources>

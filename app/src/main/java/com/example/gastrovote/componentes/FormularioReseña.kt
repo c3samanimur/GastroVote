@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -473,13 +474,7 @@ private fun BarraCalidadPrecio(
                 onValueChange = onBarraDeslizador,
                 valueRange = 0f..10f,
                 modifier = Modifier.weight(1f),
-                thumb = {
-                    Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .background(Color.Blue, CircleShape)
-                    )
-                }
+                colors = SliderDefaults.colors(thumbColor = Color.Blue)
             )
             Text(stringResource(R.string.valor_sobre_10, barraDeslizadora.toInt()))
         }

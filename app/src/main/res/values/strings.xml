@@ -167,4 +167,14 @@
     <string name="sin_conexion">Sin conexión</string>
     <string name="conectado_por_wifi">Conectado por WIFI</string>
     <string name="conectado_por_datos">Conectado por datos</string>
+    <string name="title_activity_ajustes">AjustesActivity</string>
+    <string name="guardar_nombre">Guardar nombre</string>
+    <string name="nombre_cambiado">Nombre cambiado con éxito!</string>
+    <string name="tu_nombre">"Tu nombre: "</string>
+    <string name="mas_opciones">Más opciones</string>
+    <string name="menu_ajustes">Ajustes</string>
+    <string name="menu_acerca_de">Acerca de</string>
+    <string name="menu_compartir">Compartir GastroVote</string>
+    <string name="texto_compartir_app">¡Estoy haciendo la ruta de tapas con GastroVote! Pruébala tú también </string>
+    <string name="recibir_notificaciones">Recibir notificaciones</string>
 </resources>

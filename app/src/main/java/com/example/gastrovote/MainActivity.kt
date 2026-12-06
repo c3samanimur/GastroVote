@@ -12,7 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -43,9 +49,54 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GastroVoteTheme {
+                var menuAbierto by remember { mutableStateOf(false) }
+                var mostrarAcercaDe by remember { mutableStateOf(false) }
+
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
-                    topBar = { BarraSuperior(titulo = stringResource(R.string.gastrovote)) }
+                    topBar = {
+                        BarraSuperior(
+                            titulo = stringResource(R.string.gastrovote),
+                            acciones = {
+                                IconButton(onClick = { menuAbierto = true }) {
+                                    Icon(
+                                        Icons.Default.MoreVert,
+                                        contentDescription = stringResource(R.string.mas_opciones)
+                                    )
+                                }
+                                    DropdownMenu(
+                                    expanded = menuAbierto,
+                                    onDismissRequest = { menuAbierto = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_ajustes)) },
+                                        onClick = {
+                                            menuAbierto = false
+                                            startActivity(Intent(this@MainActivity, AjustesActivity::class.java))
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_acerca_de)) },
+                                        onClick = {
+                                            menuAbierto = false
+                                            mostrarAcercaDe = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_compartir))  },
+                                        onClick = {
+                                            menuAbierto = false
+                                            val enviar = Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_TEXT, getString(R.string.texto_compartir_app))
+                                            }
+                                            startActivity(Intent.createChooser(enviar, null))
+                                        }
+                                    )
+                                }
+                            }
+                        )
+                    }
                 ) { innerPadding ->
                     Pantalla(modifier = Modifier.padding(innerPadding))
                 }
