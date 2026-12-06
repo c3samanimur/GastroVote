@@ -175,7 +175,93 @@ El desarrollo se gestiona mediante Git y GitHub, utilizando commits para registr
 - **Contador de caracteres del comentario.** Debajo del campo se muestra «N/200», actualizado mientras se escribe. El campo no admite más de 200 caracteres.
 - **Logro «Crítico gastronómico».** Al publicar la reseña del tercer bar distinto, un diálogo anuncia el logro. Solo aparece una vez: reseñar de nuevo un bar ya reseñado o seguir con el cuarto no lo vuelve a mostrar.
 
-## 6. Cómo ejecutar GastroVote
+## 6. Entrega 2 — UT3
+
+### 6.1. Objetivo
+
+En esta entrega GastroVote pasa de una sola pantalla a varias actividades que se comunican entre sí: se pasan datos y devuelven resultados, abren otras apps del móvil, ofrecen un menú en la barra superior, avisan con notificaciones y recuerdan el nombre del usuario y su progreso aunque se cierre la app.
+
+### 6.2. Diagrama de navegación
+
+```
+MainActivity (inicio) ──▶ RutaActivity ──▶ DetalleBarActivity ──▶ ResenaActivity
+   │                                          │   ▲                     │
+   │                                          │   └── setResult() ──────┘  (devuelve la reseña)
+   │                                          │
+   │                                          └─▶ Llamar · Web · Cómo llegar · Compartir  (intents implícitos)
+   │
+   └─ menú ⋮ ─▶ AjustesActivity · Acerca de (diálogo) · Compartir GastroVote
+
+Notificación «¡Reseña publicada!» ──(PendingIntent)──▶ DetalleBarActivity del bar reseñado
+```
+
+### 6.3. Pantallas
+
+| Actividad | Contenido |
+|---|---|
+| `MainActivity` | Banner, saludo con el nombre del usuario, progreso de la ruta, estado de la conexión, botón «Ver la ruta» y menú ⋮. |
+| `RutaActivity` | Los 8 bares generados con `forEachIndexed` a partir de los `string-array`, con ✓ si está reseñado y ♥ si es favorito. |
+| `DetalleBarActivity` | Ficha del bar, dirección y teléfono, conexión, los cuatro intents implícitos, «Tu reseña» y el botón «Escribir reseña». |
+| `ResenaActivity` | El formulario de reseña de la E1. El bar llega como extra y la reseña vuelve a la ficha al publicar. |
+| `AjustesActivity` | Nombre del usuario y `Switch` de notificaciones. |
+| Acerca de | `AlertDialog` con el nombre de la app, la versión y el autor. |
+
+### 6.4. Cómo se ha implementado
+
+- **Intent explícito con extra:** la ruta abre la ficha pasando la posición del bar (`Claves.EXTRA_INDICE_BAR`).
+- **Devolver la reseña:** la ficha abre `ResenaActivity` con `rememberLauncherForActivityResult(StartActivityForResult())`. Al publicar, `ResenaActivity` hace `setResult(RESULT_OK)` con la reseña (`ReseñaPublicada` es `Serializable`) y `finish()`.
+- **Atrás con confirmación:** `BackHandler` muestra «¿Descartar la reseña?» si el formulario está a medio rellenar.
+- **Intents implícitos:** `ACTION_DIAL`, `ACTION_VIEW` (web y `geo:0,0?q=`) y `ACTION_SEND` con selector. Todos se comprueban con `resolveActivity()` y están declarados en `<queries>`.
+- **Menú:** `DropdownMenu` en las acciones de la `TopAppBar` del inicio.
+- **Estado al girar:** `rememberSaveable` en el formulario y en la reseña mostrada en la ficha.
+- **SharedPreferences** (`componentes/Preferencias.kt`): nombre, notificaciones, bares reseñados y favoritos. Los conjuntos se guardan como `Set<String>`. Las pantallas se refrescan al volver con `LifecycleEventEffect(ON_RESUME)`.
+- **Notificaciones** (`componentes/Notificaciones.kt`): canal propio `canal_resenas`, permiso `POST_NOTIFICATIONS` pedido con `RequestPermission()` en Android 13+, y aviso solo si está activado en Ajustes.
+- **Conexión** (`componentes/Conexion.kt`): `ConnectivityManager` y `NetworkCapabilities` para distinguir Wi-Fi, datos o sin conexión. Sin conexión, el botón Web se desactiva.
+- **Constantes:** todas las claves de extras, preferencias y el canal están en el objeto `Claves`.
+
+### 6.5. Pruebas realizadas
+
+| # | Situación | Cómo se ha probado | Resultado esperado | Resultado | Observaciones |
+|---|---|---|---|---|---|
+| 1 | Recorrido completo | Inicio ▸ Ver la ruta ▸ bar ▸ Escribir reseña ▸ Publicar | La ficha muestra «Tu reseña» y la ruta marca el bar con ✓ | Correcto | El tamaño aparecía como la clave interna («Media»). Se traduce con su `string` («Media ración» / «Half portion»). |
+| 2 | Giro con el formulario a medias | Rellenar parte del formulario y girar el emulador | No se pierde ningún dato | Correcto | Gracias a `rememberSaveable`. |
+| 3 | Cerrar y volver a abrir | Nombre, favoritos y reseñas ▸ cerrar desde recientes ▸ abrir | Se conservan el saludo, el progreso («4 de 8») y los ♥ | Correcto | Ruta e inicio no se recreaban al volver; se refrescan con `ON_RESUME`. |
+| 4.1 | Llamar | Emulador con Google Play | Abre el marcador con el teléfono | Correcto | |
+| 4.2 | Web | Emulador con Google Play | Abre Chrome con la web del bar | Correcto | |
+| 4.3 | Cómo llegar | Emulador con Google Play | Abre Maps con la dirección | Correcto | |
+| 4.4 | Compartir | Emulador con Google Play | Selector con el texto de la tapa y el bar | Correcto | Faltaba `resolveActivity()` y el `<queries>` de `SEND`; añadidos. |
+| 5 | Modo avión | Activar modo avión ▸ inicio y ficha | Aviso «Sin conexión» y botón Web desactivado | Correcto | |
+| 6.1 | Notificaciones activadas | Permiso concedido, Switch activado ▸ publicar | «¡Reseña publicada! Llevas N de 8 bares» | Correcto | Al llegar a 8, también «¡Ruta completada!» (id distinto para que no se sustituyan). |
+| 6.2 | Notificaciones desactivadas | Switch desactivado en Ajustes ▸ publicar | No aparece ninguna notificación | Correcto | |
+| 6.3 | Permiso denegado | Reinstalar ▸ denegar el permiso ▸ publicar | No aparece notificación y la app no falla | Correcto | `mostrarNotificacion` comprueba el permiso antes de `notify()`. |
+| 6.4 | Volver sin publicar | Escribir reseña ▸ ← sin publicar | No aparece notificación | Correcto | La notificación solo se lanza dentro de `RESULT_OK`. |
+
+### 6.6. Capturas de pantalla
+
+| Inicio | Ruta | Ficha con reseña | Menú ⋮ |
+|---|---|---|---|
+| <img src="capturas/e2_inicio.png" width="200"> | <img src="capturas/e2_ruta.png" width="200"> | <img src="capturas/e2_ficha_resena.png" width="200"> | <img src="capturas/e2_menu.png" width="200"> |
+
+| Ajustes | Sin conexión | Compartir | Notificación |
+|---|---|---|---|
+| <img src="capturas/e2_ajustes.png" width="200"> | <img src="capturas/e2_sin_conexion.png" width="200"> | <img src="capturas/e2_compartir.png" width="200"> | <img src="capturas/e2_notificacion.png" width="200"> |
+
+### 6.7. Ampliaciones opcionales
+
+- **La notificación abre la ficha del bar.** Al tocar «¡Reseña publicada!», se abre la ficha del bar reseñado. Se construye un intent explícito a `DetalleBarActivity` con el índice como extra y se envuelve en un `PendingIntent` (`FLAG_IMMUTABLE`, obligatorio desde Android 12), que se asigna con `setContentIntent()`.
+
+### 6.8. Recursos gráficos
+
+- **Icono de la notificación:** `outline_restaurant_24` de [Material Icons](https://fonts.google.com/icons), con licencia Apache 2.0.
+
+### 6.9. Control de versiones
+
+- **Rama de desarrollo:** `entrega2`, fusionada en `master` al terminar.
+- **Etiqueta:** `entrega2`
+- **Release:** `Entrega 2 – UT3`
+
+
+## 7. Cómo ejecutar GastroVote
 
 1. Clonar el repositorio.
 2. Abrir el proyecto desde Android Studio.
@@ -183,7 +269,7 @@ El desarrollo se gestiona mediante Git y GitHub, utilizando commits para registr
 4. Seleccionar un emulador o dispositivo Android compatible.
 5. Ejecutar la aplicación.
 
-## 7. Mejoras futuras
+## 8. Mejoras futuras
 
 Como posibles ampliaciones se contempla:
 
