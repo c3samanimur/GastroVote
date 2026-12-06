@@ -45,13 +45,6 @@ class ResenaActivity : ComponentActivity() {
                 ) { innerPadding ->
                     val nombre = stringArrayResource(R.array.nombres_bares)[indice]
                     val tapa = stringArrayResource(R.array.tapas_bares)[indice]
-                    val descripcion = stringArrayResource(R.array.descripciones_tapas)[indice]
-                    val precio = stringArrayResource(R.array.precios_tapas)[indice].toDoubleOrNull() ?: 0.0
-                    val puntuacion = stringArrayResource(R.array.puntuacionesEstrella)[indice].toIntOrNull() ?: 0
-                    val direccion = stringArrayResource(R.array.direcciones_bares)[indice]
-                    val telefono = stringArrayResource(R.array.telefonos_bares)[indice]
-                    var esFavorito by remember { mutableStateOf(false) }
-                    val context = LocalContext.current
                     Column(
                         modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp).verticalScroll(
                             rememberScrollState()
