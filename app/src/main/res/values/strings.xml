@@ -167,7 +167,7 @@
     <string name="sin_conexion">Sin conexión</string>
     <string name="conectado_por_wifi">Conectado por WIFI</string>
     <string name="conectado_por_datos">Conectado por datos</string>
-    <string name="title_activity_ajustes">AjustesActivity</string>
+    <string name="title_activity_ajustes">Ajustes</string>
     <string name="guardar_nombre">Guardar nombre</string>
     <string name="nombre_cambiado">Nombre cambiado con éxito!</string>
     <string name="tu_nombre">"Tu nombre: "</string>
@@ -177,4 +177,8 @@
     <string name="menu_compartir">Compartir GastroVote</string>
     <string name="texto_compartir_app">¡Estoy haciendo la ruta de tapas con GastroVote! Pruébala tú también </string>
     <string name="recibir_notificaciones">Recibir notificaciones</string>
+    <string name="acerca_de">GastroVote\nVersión 1.0\nAutor: Basilio Mateo Gabaldón</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="saludo_nombre">¡Hola, %1$s!</string>
+    <string name="saludo_anonimo">¡Hola!</string>
 </resources>

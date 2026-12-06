@@ -14,14 +14,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +45,7 @@ import com.example.gastrovote.componentes.Conexion
 import com.example.gastrovote.componentes.comprobarTipoConexion
 import com.example.gastrovote.componentes.leerResenados
 import com.example.gastrovote.ui.theme.GastroVoteTheme
+import com.example.gastrovote.componentes.leerNombre
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,6 +104,18 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     Pantalla(modifier = Modifier.padding(innerPadding))
                 }
+                if (mostrarAcercaDe) {
+                    AlertDialog(
+                        onDismissRequest = { mostrarAcercaDe = false },
+                        title = { Text(stringResource(R.string.menu_acerca_de)) },
+                        text = { Text(stringResource(R.string.acerca_de)) },
+                        confirmButton = {
+                            TextButton(onClick = { mostrarAcercaDe = false }) {
+                                Text(stringResource(R.string.aceptar))
+                            }
+                        }
+                    )
+                }
             }
         }
     }
@@ -107,52 +123,61 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun Pantalla(modifier: Modifier) {
-    val contexto = LocalContext.current
-    val totalBares = stringArrayResource(R.array.nombres_bares).size
-    var baresResenados by remember { mutableStateOf(leerResenados(contexto).size) }
+        val contexto = LocalContext.current
+        val totalBares = stringArrayResource(R.array.nombres_bares).size
+        var baresResenados by remember { mutableStateOf(leerResenados(contexto).size) }
+        var nombreUsuario by remember { mutableStateOf(leerNombre(contexto)) }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        baresResenados = leerResenados(contexto).size
-    }
-    val conexion = remember { comprobarTipoConexion(contexto) }
-    val hayConexion = conexion != Conexion.NINGUNA
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-    ) {
-        Cabecera()
-
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.ruta_progreso, baresResenados, totalBares),
-                fontWeight = FontWeight.ExtraBold
-            )
-            LinearProgressIndicator(
-                progress = { baresResenados.toFloat() / totalBares },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Button(
-                onClick = {
-                    contexto.startActivity(Intent(contexto, RutaActivity::class.java))
-                },
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) {
-                Text(stringResource(R.string.ver_la_ruta))
-            }
-
-            Text(
-                when(conexion){
-                    Conexion.WIFI -> stringResource(R.string.conectado_por_wifi)
-                    Conexion.DATOS -> stringResource(R.string.conectado_por_datos)
-                    Conexion.NINGUNA -> stringResource(R.string.sin_conexion)
-                },
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                fontWeight = FontWeight.ExtraBold
-            )
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+            baresResenados = leerResenados(contexto).size
+            nombreUsuario = leerNombre(contexto)
         }
-    }
+        val conexion = remember { comprobarTipoConexion(contexto) }
+        val hayConexion = conexion != Conexion.NINGUNA
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+        ) {
+            Cabecera()
+
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = if (nombreUsuario.isBlank()) stringResource(R.string.saludo_anonimo)
+                    else stringResource(R.string.saludo_nombre, nombreUsuario),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.ruta_progreso, baresResenados, totalBares),
+                    fontWeight = FontWeight.ExtraBold
+                )
+                LinearProgressIndicator(
+                    progress = { baresResenados.toFloat() / totalBares },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Button(
+                    onClick = {
+                        contexto.startActivity(Intent(contexto, RutaActivity::class.java))
+                    },
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    Text(stringResource(R.string.ver_la_ruta))
+                }
+
+                Text(
+                    when(conexion){
+                        Conexion.WIFI -> stringResource(R.string.conectado_por_wifi)
+                        Conexion.DATOS -> stringResource(R.string.conectado_por_datos)
+                        Conexion.NINGUNA -> stringResource(R.string.sin_conexion)
+                    },
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+        }
+
 }

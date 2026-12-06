@@ -81,7 +81,7 @@
     <string name="c_mo_llegar">DIRECTIONS</string>
     <string name="compartir">SHARE</string>
     <string name="aun_no_resenado">NOT YET REVIEWED</string>
-    <string name="title_activity_resena">ResenaActivity</string>
+    <string name="title_activity_resena">Reseña</string>
     <string name="escribir_resena">WRITE REVIEW</string>
     <string name="sin_conexion">Without connection</string>
     <string name="conectado_por_wifi">Connected via WIFI</string>
@@ -95,4 +95,9 @@
     <string name="menu_compartir">Share GastroVote</string>
     <string name="texto_compartir_app">I\'m doing the tapas route with GastroVote! Give it a try</string>
     <string name="recibir_notificaciones">Receive notifications</string>
+    <string name="title_activity_ajustes">Settings</string>
+    <string name="acerca_de">GastroVote\nVersion 1.0\nAuthor: Basilio Mateo Gabaldón</string>
+    <string name="aceptar">Accept</string>
+    <string name="saludo_nombre">Hello, %1$s!</string>
+    <string name="saludo_anonimo">Hello!</string>
 </resources>
