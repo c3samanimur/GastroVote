@@ -100,4 +100,8 @@
     <string name="aceptar">Accept</string>
     <string name="saludo_nombre">Hello, %1$s!</string>
     <string name="saludo_anonimo">Hello!</string>
+    <string name="canal_nombre">Reviews</string>
+    <string name="notif_resena_publicada">Review published! You\'ve done %1$d of %2$d bars</string>
+    <string name="notif_ruta_completada">Route completed!</string>
+
 </resources>

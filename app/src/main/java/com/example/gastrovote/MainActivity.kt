@@ -1,10 +1,14 @@
 package com.example.gastrovote
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +30,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,18 +48,30 @@ import com.example.gastrovote.componentes.BarraSuperior
 import com.example.gastrovote.componentes.Cabecera
 import com.example.gastrovote.componentes.Conexion
 import com.example.gastrovote.componentes.comprobarTipoConexion
+import com.example.gastrovote.componentes.crearCanal
+import com.example.gastrovote.componentes.leerNombre
 import com.example.gastrovote.componentes.leerResenados
 import com.example.gastrovote.ui.theme.GastroVoteTheme
-import com.example.gastrovote.componentes.leerNombre
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        crearCanal(this)
         setContent {
             GastroVoteTheme {
                 var menuAbierto by remember { mutableStateOf(false) }
                 var mostrarAcercaDe by remember { mutableStateOf(false) }
+
+                val pedirPermiso = rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestPermission()
+                ) { }
+
+                LaunchedEffect(Unit) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),

@@ -181,4 +181,8 @@
     <string name="aceptar">Aceptar</string>
     <string name="saludo_nombre">¡Hola, %1$s!</string>
     <string name="saludo_anonimo">¡Hola!</string>
+    <string name="canal_nombre">Reseñas</string>
+    <string name="notif_resena_publicada">¡Reseña publicada! Llevas %1$d de %2$d bares</string>
+    <string name="notif_ruta_completada">¡Ruta completada!</string>
+
 </resources>

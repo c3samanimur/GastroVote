@@ -61,6 +61,9 @@ import com.example.gastrovote.componentes.cambiarFav
 import com.example.gastrovote.componentes.cambiarResenados
 import com.example.gastrovote.componentes.comprobarTipoConexion
 import com.example.gastrovote.componentes.leerFavoritos
+import com.example.gastrovote.componentes.leerNoti
+import com.example.gastrovote.componentes.leerResenados
+import com.example.gastrovote.componentes.mostrarNotificacion
 import com.example.gastrovote.modelo.ReseñaPublicada
 
 class DetalleBarActivity : ComponentActivity() {
@@ -97,7 +100,19 @@ class DetalleBarActivity : ComponentActivity() {
                                 resultado.data!!, Claves.EXTRA_RESENA, ReseñaPublicada::class.java
                             )
                             cambiarResenados(context, indice)
+                            if (leerNoti(context)) {
+                                val actuales = leerResenados(context).size
+                                val total = resources.getStringArray(R.array.nombres_bares).size
+                                mostrarNotificacion(
+                                    context, 1,
+                                    getString(R.string.notif_resena_publicada, actuales, total)
+                                )
+                                if (actuales == total) {
+                                    mostrarNotificacion(context, 2, getString(R.string.notif_ruta_completada))
+                                }
+                            }
                         }
+
                     }
 
                     Column(
