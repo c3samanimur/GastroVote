@@ -75,29 +75,36 @@ class DetalleBarActivity : ComponentActivity() {
         val indice = intent.getIntExtra(Claves.EXTRA_INDICE_BAR, 0)
         setContent {
             GastroVoteTheme {
-                Scaffold(modifier = Modifier.fillMaxSize(),
-                    topBar = {BarraSuperior(titulo = stringResource(R.string.titulo_ficha), onAtras = {finish()})}
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    topBar = {
+                        BarraSuperior(
+                            titulo = stringResource(R.string.titulo_ficha),
+                            onAtras = { finish() })
+                    }
                 ) { innerPadding ->
                     val nombre = stringArrayResource(R.array.nombres_bares)[indice]
                     val tapa = stringArrayResource(R.array.tapas_bares)[indice]
                     val descripcion = stringArrayResource(R.array.descripciones_tapas)[indice]
-                    val precio = stringArrayResource(R.array.precios_tapas)[indice].toDoubleOrNull() ?: 0.0
-                    val puntuacion = stringArrayResource(R.array.puntuacionesEstrella)[indice].toIntOrNull() ?: 0
+                    val precio =
+                        stringArrayResource(R.array.precios_tapas)[indice].toDoubleOrNull() ?: 0.0
+                    val puntuacion =
+                        stringArrayResource(R.array.puntuacionesEstrella)[indice].toIntOrNull() ?: 0
                     val direccion = stringArrayResource(R.array.direcciones_bares)[indice]
                     val telefono = stringArrayResource(R.array.telefonos_bares)[indice]
                     val context = LocalContext.current
                     var esFavorito by remember { mutableStateOf(indice in leerFavoritos(context)) }
                     val web = stringArrayResource(R.array.webs_bares)[indice]
-                    val conexion = remember {comprobarTipoConexion(context)}
+                    val conexion = remember { comprobarTipoConexion(context) }
                     val hayConexion = conexion != Conexion.NINGUNA
                     var reseña by rememberSaveable {
-                        mutableStateOf<ReseñaPublicada?> (null)
+                        mutableStateOf<ReseñaPublicada?>(null)
                     }
 
                     val lanzador = rememberLauncherForActivityResult(
                         ActivityResultContracts.StartActivityForResult()
                     ) { resultado ->
-                        if(resultado.resultCode == Activity.RESULT_OK && resultado.data != null){
+                        if (resultado.resultCode == Activity.RESULT_OK && resultado.data != null) {
                             reseña = IntentCompat.getSerializableExtra(
                                 resultado.data!!, Claves.EXTRA_RESENA, ReseñaPublicada::class.java
                             )
@@ -110,7 +117,11 @@ class DetalleBarActivity : ComponentActivity() {
                                     getString(R.string.notif_resena_publicada, actuales, total)
                                 )
                                 if (actuales == total) {
-                                    mostrarNotificacion(context, 2, getString(R.string.notif_ruta_completada))
+                                    mostrarNotificacion(
+                                        context,
+                                        2,
+                                        getString(R.string.notif_ruta_completada)
+                                    )
                                 }
                             }
                         }
@@ -154,7 +165,7 @@ class DetalleBarActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    when(conexion){
+                                    when (conexion) {
                                         Conexion.NINGUNA -> stringResource(R.string.sin_conexion)
                                         Conexion.WIFI -> stringResource(R.string.conectado_por_wifi)
                                         Conexion.DATOS -> stringResource(R.string.conectado_por_datos)
@@ -169,8 +180,9 @@ class DetalleBarActivity : ComponentActivity() {
                             ) {
                                 FilledTonalButton(
                                     onClick = {
-                                        val intent = Intent(Intent.ACTION_DIAL, "tel:$telefono".toUri())
-                                        if(intent.resolveActivity(context.packageManager) != null){
+                                        val intent =
+                                            Intent(Intent.ACTION_DIAL, "tel:$telefono".toUri())
+                                        if (intent.resolveActivity(context.packageManager) != null) {
                                             context.startActivity(intent)
                                         }
                                     },
@@ -188,7 +200,7 @@ class DetalleBarActivity : ComponentActivity() {
                                 FilledTonalButton(
                                     onClick = {
                                         val intent = Intent(Intent.ACTION_VIEW, web.toUri())
-                                        if(intent.resolveActivity(context.packageManager) != null){
+                                        if (intent.resolveActivity(context.packageManager) != null) {
                                             context.startActivity(intent)
                                         }
                                     },
@@ -213,7 +225,10 @@ class DetalleBarActivity : ComponentActivity() {
                             ) {
                                 FilledTonalButton(
                                     onClick = {
-                                        val intent = Intent(Intent.ACTION_VIEW, "geo:0,0?q=${Uri.encode(direccion)}".toUri())
+                                        val intent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            "geo:0,0?q=${Uri.encode(direccion)}".toUri()
+                                        )
                                         if (intent.resolveActivity(context.packageManager) != null) {
                                             context.startActivity(intent)
                                         }
@@ -233,13 +248,19 @@ class DetalleBarActivity : ComponentActivity() {
                                     onClick = {
                                         val intent = Intent(Intent.ACTION_SEND).apply {
                                             type = "text/plain"
-                                            putExtra(Intent.EXTRA_TEXT,
-                                                getString(R.string.compartir_bar, tapa, nombre))
+                                            putExtra(
+                                                Intent.EXTRA_TEXT,
+                                                getString(R.string.compartir_bar, tapa, nombre)
+                                            )
                                         }
-                                        context.startActivity(Intent.createChooser(intent,
-                                            getString(
-                                                R.string.compartir_con
-                                            )))
+                                        context.startActivity(
+                                            Intent.createChooser(
+                                                intent,
+                                                getString(
+                                                    R.string.compartir_con
+                                                )
+                                            )
+                                        )
                                     },
                                     modifier = Modifier
                                         .weight(1f)
@@ -279,11 +300,11 @@ class DetalleBarActivity : ComponentActivity() {
                                     modifier = Modifier.padding(16.dp)
                                 ) {
                                     var r = reseña
-                                    if(r == null){
+                                    if (r == null) {
                                         Text(
                                             text = stringResource(R.string.aun_no_resenado)
                                         )
-                                    } else{
+                                    } else {
                                         val tamanoTexto = stringResource(
                                             when (r.tamaño) {
                                                 "Media" -> R.string.media
@@ -291,8 +312,19 @@ class DetalleBarActivity : ComponentActivity() {
                                                 else -> R.string.tamano_tapa
                                             }
                                         )
-                                        Text(stringResource(R.string.resena_tamano_puntuacion, tamanoTexto, r.puntuacion))
-                                        Text(stringResource(R.string.resena_precio_final, r.precioFinal))
+                                        Text(
+                                            stringResource(
+                                                R.string.resena_tamano_puntuacion,
+                                                tamanoTexto,
+                                                r.puntuacion
+                                            )
+                                        )
+                                        Text(
+                                            stringResource(
+                                                R.string.resena_precio_final,
+                                                r.precioFinal
+                                            )
+                                        )
                                     }
 
                                 }
@@ -319,6 +351,7 @@ class DetalleBarActivity : ComponentActivity() {
             }
         }
     }
+}
 
 
 
