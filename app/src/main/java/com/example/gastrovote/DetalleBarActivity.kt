@@ -236,7 +236,10 @@ class DetalleBarActivity : ComponentActivity() {
                                             putExtra(Intent.EXTRA_TEXT,
                                                 getString(R.string.compartir_bar, tapa, nombre))
                                         }
-                                        context.startActivity(Intent.createChooser(intent, "Compartir con..."))
+                                        context.startActivity(Intent.createChooser(intent,
+                                            getString(
+                                                R.string.compartir_con
+                                            )))
                                     },
                                     modifier = Modifier
                                         .weight(1f)
@@ -257,7 +260,7 @@ class DetalleBarActivity : ComponentActivity() {
                             Text(
                                 text = stringResource(R.string.tu_rese_a),
                                 fontWeight = FontWeight.ExtraBold,
-                                color = Color.Red
+                                color = MaterialTheme.colorScheme.primary
                             )
 
                             Card(
@@ -281,9 +284,15 @@ class DetalleBarActivity : ComponentActivity() {
                                             text = stringResource(R.string.aun_no_resenado)
                                         )
                                     } else{
-                                        Text(stringResource(R.string.resena_tamano_puntuacion, r.tamaño, r.puntuacion))
+                                        val tamanoTexto = stringResource(
+                                            when (r.tamaño) {
+                                                "Media" -> R.string.media
+                                                "Ración" -> R.string.raci_n
+                                                else -> R.string.tamano_tapa
+                                            }
+                                        )
+                                        Text(stringResource(R.string.resena_tamano_puntuacion, tamanoTexto, r.puntuacion))
                                         Text(stringResource(R.string.resena_precio_final, r.precioFinal))
-                                    }
                                     }
 
                                 }

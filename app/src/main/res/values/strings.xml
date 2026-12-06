@@ -190,5 +190,6 @@
     <string name="descartar_resena">¿Desea descartar la reseña?</string>
     <string name="perderas_todo">Perderas TODO lo que has escrito</string>
     <string name="descartar">Descartar</string>
+    <string name="compartir_con">Compartir con...</string>
 
 </resources>

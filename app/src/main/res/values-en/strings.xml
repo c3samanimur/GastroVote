@@ -109,5 +109,6 @@
     <string name="descartar_resena">Would you like to discard the review?</string>
     <string name="perderas_todo">You will lose ALL you writed</string>
     <string name="descartar">Discard</string>
+    <string name="compartir_con">Share with...</string>
 
 </resources>
