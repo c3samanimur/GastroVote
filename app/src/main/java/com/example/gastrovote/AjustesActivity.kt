@@ -32,7 +32,7 @@ import com.example.gastrovote.componentes.guardarNombre
 import com.example.gastrovote.componentes.guardarNoti
 import com.example.gastrovote.componentes.leerNombre
 import com.example.gastrovote.componentes.leerNoti
-import com.example.gastrovote.componentes.ui.theme.GastroVoteTheme
+import com.example.gastrovote.ui.theme.GastroVoteTheme
 
 class AjustesActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
