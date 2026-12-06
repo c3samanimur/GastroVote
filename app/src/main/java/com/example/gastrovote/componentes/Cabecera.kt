@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,16 +25,17 @@ fun Cabecera() {
         modifier = Modifier.fillMaxWidth(),
         contentScale = ContentScale.FillWidth
     )
-    Spacer(modifier = Modifier.height(16.dp))
     Text(
         stringResource(R.string.gastrovote),
         fontSize = 36.sp,
         fontWeight = FontWeight.ExtraBold,
-        color = MaterialTheme.colorScheme.primary
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(horizontal = 16.dp)
     )
     Spacer(modifier = Modifier.height(16.dp))
     Text(
         stringResource(R.string.ruta_de_la_tapa),
-        fontSize = 24.sp
+        fontSize = 24.sp,
+        modifier = Modifier.padding(horizontal = 16.dp)
     )
 }

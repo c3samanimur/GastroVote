@@ -184,5 +184,11 @@
     <string name="canal_nombre">Reseñas</string>
     <string name="notif_resena_publicada">¡Reseña publicada! Llevas %1$d de %2$d bares</string>
     <string name="notif_ruta_completada">¡Ruta completada!</string>
+    <string name="resena_tamano_puntuacion">Tamaño: %1$s · Puntuación: %2$d ★</string>
+    <string name="resena_precio_final">Precio final: %1$.2f €</string>
+    <string name="compartir_bar">Estoy probando la %1$s de %2$s en la ruta de la tapa con GastroVote</string>
+    <string name="descartar_resena">¿Desea descartar la reseña?</string>
+    <string name="perderas_todo">Perderas TODO lo que has escrito</string>
+    <string name="descartar">Descartar</string>
 
 </resources>

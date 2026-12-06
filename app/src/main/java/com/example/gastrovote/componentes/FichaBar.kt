@@ -40,7 +40,7 @@ fun FichaBar(tapaBar: String,
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(vertical = 8.dp)
             .border(
                 width = 1.5.dp,
                 color = MaterialTheme.colorScheme.primary,

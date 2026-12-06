@@ -203,8 +203,8 @@ private fun TuReseñaAbajo(
             onDismissRequest = {
                 dialogoIncompleto = false
             },
-            title = {Text("¿Desea descartar la reseña?")},
-            text = { Text("Perderas TODO lo que has escrito")},
+            title = {Text(stringResource(R.string.descartar_resena))},
+            text = { Text(stringResource(R.string.perderas_todo))},
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -212,14 +212,14 @@ private fun TuReseñaAbajo(
                         onDescartar()
                     }
                 ) {
-                    Text("Descartar")
+                    Text(stringResource(R.string.descartar))
                 }
             },
             dismissButton = {
                 TextButton(
                     onClick = {dialogoIncompleto = false}
                 ) {
-                    Text("Cancelar")
+                    Text(stringResource(R.string.cancelar))
                 }
             }
 

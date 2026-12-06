@@ -23,8 +23,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -119,6 +121,9 @@ class DetalleBarActivity : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         FichaBar(
                             tapaBar = tapa,
@@ -136,8 +141,7 @@ class DetalleBarActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = direccion + " - " + telefono,
-                                fontSize = 8.sp
+                                text = direccion + " - " + telefono
                             )
 
                         }
@@ -230,7 +234,7 @@ class DetalleBarActivity : ComponentActivity() {
                                         val intent = Intent(Intent.ACTION_SEND).apply {
                                             type = "text/plain"
                                             putExtra(Intent.EXTRA_TEXT,
-                                                "Estoy probando la $tapa de $nombre en la ruta de la tapa con GastroVote")
+                                                getString(R.string.compartir_bar, tapa, nombre))
                                         }
                                         context.startActivity(Intent.createChooser(intent, "Compartir con..."))
                                     },
@@ -259,7 +263,7 @@ class DetalleBarActivity : ComponentActivity() {
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(16.dp)
+                                    .padding(vertical = 8.dp)
                                     .border(
                                         width = 1.5.dp,
                                         color = MaterialTheme.colorScheme.primary,
@@ -269,7 +273,7 @@ class DetalleBarActivity : ComponentActivity() {
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
                             ) {
                                 Column(
-
+                                    modifier = Modifier.padding(16.dp)
                                 ) {
                                     var r = reseña
                                     if(r == null){
@@ -277,8 +281,9 @@ class DetalleBarActivity : ComponentActivity() {
                                             text = stringResource(R.string.aun_no_resenado)
                                         )
                                     } else{
-                                        Text(r.tamaño + r.puntuacion)
-                                        Text("Precio Final: " + r.precioFinal)
+                                        Text(stringResource(R.string.resena_tamano_puntuacion, r.tamaño, r.puntuacion))
+                                        Text(stringResource(R.string.resena_precio_final, r.precioFinal))
+                                    }
                                     }
 
                                 }
@@ -307,5 +312,5 @@ class DetalleBarActivity : ComponentActivity() {
     }
 
 
-}
+
 

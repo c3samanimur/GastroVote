@@ -103,5 +103,11 @@
     <string name="canal_nombre">Reviews</string>
     <string name="notif_resena_publicada">Review published! You\'ve done %1$d of %2$d bars</string>
     <string name="notif_ruta_completada">Route completed!</string>
+    <string name="resena_tamano_puntuacion">Size: %1$s · Rating: %2$d ★</string>
+    <string name="resena_precio_final">Final price: €%1$.2f</string>
+    <string name="compartir_bar">I am trying the %1$s of %2$s in the route of the tapa with GastroVote</string>
+    <string name="descartar_resena">Would you like to discard the review?</string>
+    <string name="perderas_todo">You will lose ALL you writed</string>
+    <string name="descartar">Discard</string>
 
 </resources>
