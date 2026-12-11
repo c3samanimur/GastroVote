@@ -52,12 +52,14 @@ import com.example.gastrovote.componentes.crearCanal
 import com.example.gastrovote.componentes.leerNombre
 import com.example.gastrovote.componentes.leerResenados
 import com.example.gastrovote.ui.theme.GastroVoteTheme
+import com.example.gastrovote.worker.programarRecordatorio
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         crearCanal(this)
+        programarRecordatorio(this)
         setContent {
             GastroVoteTheme {
                 var menuAbierto by remember { mutableStateOf(false) }

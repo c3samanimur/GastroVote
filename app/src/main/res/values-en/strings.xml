@@ -110,5 +110,9 @@
     <string name="perderas_todo">You will lose ALL you writed</string>
     <string name="descartar">Discard</string>
     <string name="compartir_con">Share with...</string>
+    <string name="canal_recordatorios_nombre">Reminders</string>
+    <string name="recordatorio_texto">You have %1$d bars left to review. Maybe today?</string>
+    <string name="probando_el_recordatorio">Trying the reminder</string>
+    <string name="probar_recordatorio">Try reminder</string>
 
 </resources>

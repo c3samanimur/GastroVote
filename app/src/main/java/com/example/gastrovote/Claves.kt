@@ -11,4 +11,7 @@ object Claves{
     const val PREF_FAVORITOS = "bares_favoritos"
 
     const val CANAL_RESENAS = "canal_resenas"
+
+    const val CANAL_RECORDATORIOS = "canal_recordatorios"
+    const val ID_NOTIFICACION_RESULTADO = 777
 }

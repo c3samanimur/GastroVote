@@ -191,5 +191,8 @@
     <string name="perderas_todo">Perderas TODO lo que has escrito</string>
     <string name="descartar">Descartar</string>
     <string name="compartir_con">Compartir con...</string>
-
+    <string name="canal_recordatorios_nombre">Recordatorios</string>
+    <string name="recordatorio_texto">Te quedan %1$d bares por probar. ¿Hoy cae alguno?</string>
+    <string name="probando_el_recordatorio">Probando el recordatorio</string>
+    <string name="probar_recordatorio">Probar recordatorio</string>
 </resources>
