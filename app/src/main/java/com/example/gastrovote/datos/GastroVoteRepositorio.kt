@@ -1,0 +1,36 @@
+package com.example.gastrovote.datos
+
+import kotlinx.coroutines.flow.Flow
+
+class GastroVoteRepositorio (private val dao : GastroVoteDAO){
+
+    val bares: Flow<List<Bar>> = dao.obtenerBares()
+    val baresFav: Flow<List<Bar>> = dao.obtenerBaresFavoritos()
+    val numBaresResenados: Flow<Int> = dao.obtenerNumBaresResenados()
+
+    fun obtenerBarConResenas(barId: Int): Flow<BarConResenas?> = dao.obtenerBarConResenas(barId)
+    suspend fun actualizarFavorito(favorito: Boolean, barId: Int) = dao.actualizarFavorito(favorito, barId)
+    suspend fun insertarResena(resena: Resena) = dao.insertarResena(resena)
+    suspend fun actualizarResena(resena: Resena) = dao.actualizarResena(resena)
+    suspend fun eliminarResena(resena: Resena) = dao.eliminarResena(resena)
+
+    val listaResenas: Flow<List<Resena>> = dao.obtenerResenas()
+
+    fun obtenerResenasBar(barId: Int): Flow<List<Resena>> = dao.obtenerResenasBar(barId)
+    fun obtenerPuntuacionMedia(barId: Int): Flow<Double?> = dao.obtenerPuntuacionMedia(barId)
+
+    suspend fun contarBares(): Int = dao.contarBares()
+    suspend fun insertarBares(bares: List<Bar>) = dao.insertarBares(bares)
+    suspend fun insertarLogros(logros: List<Logro>) = dao.insertarLogros(logros)
+
+    val logros: Flow<List<Logro>> = dao.obtenerLogros()
+
+    suspend fun numResenas(): Int = dao.numResenas()
+    suspend fun numFavoritos(): Int = dao.numFavoritos()
+    suspend fun desbloquearLogros(fecha: Long, id: Int): Int = dao.desbloquearLogro(fecha, id)
+    suspend fun contarBaresResenados(): Int = dao.contarBaresResenados()
+    suspend fun obtenerResena(id: Long): Resena? = dao.obtenerResena(id)
+
+
+
+}
