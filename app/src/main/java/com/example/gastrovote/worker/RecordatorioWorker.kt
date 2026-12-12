@@ -26,7 +26,7 @@ class RecordatorioWorker(
 
         if (cuantosFaltan > 0){
             crearCanal(applicationContext)
-            mostrarRecordatorios(applicationContext, Claves.ID_NOTIFICACION_RESULTADO)
+            mostrarRecordatorios(applicationContext, cuantosFaltan)
         }
 
         return Result.success()

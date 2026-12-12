@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.lifecycleScope
 import com.example.gastrovote.componentes.BarraSuperior
 import com.example.gastrovote.componentes.Cabecera
 import com.example.gastrovote.componentes.Conexion
@@ -51,8 +52,12 @@ import com.example.gastrovote.componentes.comprobarTipoConexion
 import com.example.gastrovote.componentes.crearCanal
 import com.example.gastrovote.componentes.leerNombre
 import com.example.gastrovote.componentes.leerResenados
+import com.example.gastrovote.datos.GastroVoteDatabase
+import com.example.gastrovote.datos.GastroVoteRepositorio
+import com.example.gastrovote.datos.cargarDatosIniciales
 import com.example.gastrovote.ui.theme.GastroVoteTheme
 import com.example.gastrovote.worker.programarRecordatorio
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,6 +65,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         crearCanal(this)
         programarRecordatorio(this)
+        lifecycleScope.launch {
+            val bd = GastroVoteDatabase.getInstance(applicationContext)
+            val repo = GastroVoteRepositorio(bd.gastrovoteDao())
+            cargarDatosIniciales(applicationContext, repo)
+        }
         setContent {
             GastroVoteTheme {
                 var menuAbierto by remember { mutableStateOf(false) }
