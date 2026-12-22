@@ -31,6 +31,7 @@ class GastroVoteRepositorio (private val dao : GastroVoteDAO){
     suspend fun contarBaresResenados(): Int = dao.contarBaresResenados()
     suspend fun obtenerResena(id: Long): Resena? = dao.obtenerResena(id)
 
+    val baresEnRuta: Flow<List<BarRuta>> = dao.obtenerBaresEnRuta()
 
 
 }

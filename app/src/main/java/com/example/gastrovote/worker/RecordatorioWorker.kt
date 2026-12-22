@@ -9,6 +9,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.example.gastrovote.Claves
 import com.example.gastrovote.componentes.crearCanal
+import com.example.gastrovote.componentes.leerNoti
 import com.example.gastrovote.componentes.mostrarRecordatorios
 import com.example.gastrovote.datos.GastroVoteDatabase
 import com.example.gastrovote.datos.GastroVoteRepositorio
@@ -24,7 +25,7 @@ class RecordatorioWorker(
 
         val cuantosFaltan = repo.contarBares() - repo.contarBaresResenados()
 
-        if (cuantosFaltan > 0){
+        if (cuantosFaltan > 0 && leerNoti(applicationContext)){
             crearCanal(applicationContext)
             mostrarRecordatorios(applicationContext, cuantosFaltan)
         }

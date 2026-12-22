@@ -15,6 +15,7 @@ import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.example.gastrovote.DetalleBarActivity
 import com.example.gastrovote.MainActivity
+import com.example.gastrovote.RutaActivity
 
 fun crearCanal(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -69,7 +70,7 @@ fun mostrarRecordatorios(context: Context, sinResenar: Int){
     ) {
         return
     }
-    val intent = Intent(context, MainActivity::class.java)
+    val intent = Intent(context, RutaActivity::class.java)
     val pendingIntent = PendingIntent.getActivity(
         context, Claves.ID_NOTIFICACION_RESULTADO, intent,
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

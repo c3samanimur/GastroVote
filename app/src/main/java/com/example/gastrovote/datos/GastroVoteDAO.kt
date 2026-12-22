@@ -25,7 +25,7 @@ interface GastroVoteDAO {
     @Query("UPDATE bares SET favorito = :favorito WHERE id = :barId")
     suspend fun actualizarFavorito(favorito: Boolean, barId: Int)
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertarResena(resena: Resena)
 
     @Update
@@ -72,5 +72,17 @@ interface GastroVoteDAO {
 
     @Query("SELECT * FROM resenas WHERE id = :id")
     suspend fun obtenerResena(id: Long): Resena?
+
+    @Query("""
+    SELECT bares.*,
+           AVG(resenas.puntuacion) AS media,
+           COUNT(resenas.id) > 0 AS resenado
+    FROM bares
+    LEFT JOIN resenas ON resenas.barId = bares.id
+    GROUP BY bares.id
+    ORDER BY bares.id
+""")
+    fun obtenerBaresEnRuta(): Flow<List<BarRuta>>
+
 
 }
