@@ -114,5 +114,7 @@
     <string name="recordatorio_texto">You have %1$d bars left to review. Maybe today?</string>
     <string name="probando_el_recordatorio">Trying the reminder</string>
     <string name="probar_recordatorio">Try reminder</string>
+    <string name="sin_valorar">Without rating</string>
+
 
 </resources>

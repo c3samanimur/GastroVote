@@ -5,13 +5,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,8 +32,12 @@ import com.example.gastrovote.componentes.FilaBares
 import com.example.gastrovote.componentes.leerFavoritos
 import com.example.gastrovote.componentes.leerResenados
 import com.example.gastrovote.ui.theme.GastroVoteTheme
+import com.example.gastrovote.vista.RutaViewModel
 
 class RutaActivity : ComponentActivity() {
+
+    private val viewModel: RutaViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -43,31 +52,24 @@ class RutaActivity : ComponentActivity() {
                         )
                     }
                 ) { innerPadding ->
-                    val nombreBar = stringArrayResource(R.array.nombres_bares)
-                    val tapa = stringArrayResource(R.array.tapas_bares)
-                    var resenados by remember { mutableStateOf(leerResenados(this@RutaActivity)) }
-                    var favoritos by remember { mutableStateOf(leerFavoritos(this@RutaActivity)) }
+                    val bares by viewModel.bares.collectAsState()
 
-                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-                        resenados = leerResenados(this@RutaActivity)
-                        favoritos = leerFavoritos(this@RutaActivity)
-                    }
-
-                    Column(
+                    LazyColumn(
                         modifier = Modifier
                             .padding(innerPadding)
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(16.dp),
+                            .fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        nombreBar.forEachIndexed { indice, nombre ->
+                        items(bares, key = { it.bar.id }) { barRuta ->
                             FilaBares(
-                                nombreBar = nombre,
-                                tapa = tapa[indice],
-                                resenado = indice in resenados,
-                                favorito = indice in favoritos,
-                                onClick = { abrirFicha(indice) }
+                                nombreBar = barRuta.bar.nombre,
+                                tapa = barRuta.bar.tapa,
+                                precio = barRuta.bar.precio,
+                                media = barRuta.media,
+                                resenado = barRuta.resenado,
+                                favorito = barRuta.bar.favorito,
+                                onClick = { abrirFicha(barRuta.bar.id) }
                             )
                         }
                     }
@@ -76,9 +78,9 @@ class RutaActivity : ComponentActivity() {
         }
     }
 
-    private fun abrirFicha(indice: Int) {
+    private fun abrirFicha(barId: Int) {
         val intent = Intent(this, DetalleBarActivity::class.java)
-        intent.putExtra(Claves.EXTRA_INDICE_BAR, indice)
+        intent.putExtra(Claves.EXTRA_BAR, barId)
         startActivity(intent)
     }
 }

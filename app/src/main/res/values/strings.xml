@@ -195,4 +195,7 @@
     <string name="recordatorio_texto">Te quedan %1$d bares por probar. ¿Hoy cae alguno?</string>
     <string name="probando_el_recordatorio">Probando el recordatorio</string>
     <string name="probar_recordatorio">Probar recordatorio</string>
+    <string translatable="false" name="precio_formato">%.2f €</string>
+    <string translatable="false" name="media_formato">★ %.1f</string>
+    <string name="sin_valorar">Sin valorar</string>
 </resources>

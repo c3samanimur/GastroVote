@@ -29,6 +29,8 @@ import com.example.gastrovote.R
 fun FilaBares(
     nombreBar: String,
     tapa: String,
+    precio: Double,
+    media: Double?,
     resenado: Boolean,
     favorito: Boolean,
     onClick: () -> Unit
@@ -63,6 +65,11 @@ fun FilaBares(
                 )
                 Text(
                     tapa
+                )
+                Text(
+                    stringResource(R.string.precio_formato, precio) + " · " +
+                            if (media == null) stringResource(R.string.sin_valorar)
+                            else stringResource(R.string.media_formato, media)
                 )
             }
             if (favorito) {

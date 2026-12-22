@@ -14,4 +14,6 @@ object Claves{
 
     const val CANAL_RECORDATORIOS = "canal_recordatorios"
     const val ID_NOTIFICACION_RESULTADO = 777
+
+    const val EXTRA_BAR = "com.example.gastrovote.EXTRA_ID_BAR"
 }
