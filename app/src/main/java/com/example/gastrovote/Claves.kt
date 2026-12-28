@@ -16,4 +16,6 @@ object Claves{
     const val ID_NOTIFICACION_RESULTADO = 777
 
     const val EXTRA_BAR = "com.example.gastrovote.EXTRA_ID_BAR"
+
+    const val EXTRA_ID_RESENA = "com.example.gastrovote.EXTRA_ID_RESENA"
 }

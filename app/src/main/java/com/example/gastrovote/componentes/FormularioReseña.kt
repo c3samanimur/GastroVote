@@ -3,9 +3,7 @@ package com.example.gastrovote.componentes
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Send
@@ -41,26 +38,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.gastrovote.R
-import com.example.gastrovote.modelo.ReseñaPublicada
+import com.example.gastrovote.datos.Bar
+import com.example.gastrovote.datos.Resena
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TuReseña(
-    indiceActual: Int,
-    onPublicar: (ReseñaPublicada) -> Unit,
+    bar: Bar,
+    inicial: Resena?,
+    onPublicar: (Resena) -> Unit,
     onDescartar: () -> Unit
 ) {
-    var tamaño by rememberSaveable { mutableStateOf("Tapa") }
-    var puntuacion by rememberSaveable { mutableStateOf(0) }
-    var barraDeslizadora by rememberSaveable { mutableStateOf(5f) }
+    var tamaño by rememberSaveable { mutableStateOf(inicial?.tamano ?: "Tapa") }
+    var puntuacion by rememberSaveable { mutableStateOf(inicial?.puntuacion ?: 0) }
+    var barraDeslizadora by rememberSaveable { mutableStateOf(inicial?.calidadPrecio?.toFloat() ?: 5f) }
 
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -93,7 +91,8 @@ fun TuReseña(
 
     }
     TuReseñaAbajo(
-        indiceActual = indiceActual,
+        bar = bar,
+        inicial = inicial,
         tamaño = tamaño,
         puntuacion = puntuacion,
         barraDeslizadora = barraDeslizadora,
@@ -104,45 +103,42 @@ fun TuReseña(
         },
         onPublicar = onPublicar,
         onDescartar = onDescartar
-
     )
 }
 
+private fun multiplicadorDe(tamaño: String): Int = when (tamaño) {
+    "Media" -> 2
+    "Ración" -> 3
+    else -> 1
+}
 
 @Composable
 private fun TuReseñaAbajo(
-    indiceActual: Int,
+    bar: Bar,
+    inicial: Resena?,
     tamaño: String,
     puntuacion: Int,
     barraDeslizadora: Float,
     onLimpiar: () -> Unit,
-    onPublicar: (ReseñaPublicada) -> Unit,
+    onPublicar: (Resena) -> Unit,
     onDescartar: () -> Unit
 ) {
-    var vegetariana by rememberSaveable { mutableStateOf(false) }
-    var sinGluten by rememberSaveable { mutableStateOf(false) }
-    var picante by rememberSaveable { mutableStateOf(false) }
-    var meGusta by rememberSaveable { mutableStateOf(false) }
-    var descuento by rememberSaveable { mutableStateOf(false) }
-    var reseña by rememberSaveable { mutableStateOf("") }
-    var contexto = LocalContext.current
-    var mostrarReseña by rememberSaveable { mutableStateOf(false) }
+    val etiquetasIniciales = inicial?.etiquetas?.split(",") ?: emptyList()
+    var vegetariana by rememberSaveable { mutableStateOf("vegetariana" in etiquetasIniciales) }
+    var sinGluten by rememberSaveable { mutableStateOf("sinGluten" in etiquetasIniciales) }
+    var picante by rememberSaveable { mutableStateOf("picante" in etiquetasIniciales) }
+    var meGusta by rememberSaveable { mutableStateOf(inicial?.meGusta ?: false) }
+    var descuento by rememberSaveable {
+        mutableStateOf(
+            inicial != null && inicial.precioFinal < bar.precio * multiplicadorDe(inicial.tamano) - 0.001
+        )
+    }
+    var reseña by rememberSaveable { mutableStateOf(inicial?.comentario ?: "") }
+    val contexto = LocalContext.current
     var dialogo by rememberSaveable { mutableStateOf(false) }
 
-    val nombreBares = stringArrayResource(id = R.array.nombres_bares)
-    val tapasBares = stringArrayResource(id = R.array.tapas_bares)
-    val descripcionTapas = stringArrayResource(id = R.array.descripciones_tapas)
-    val precioTapas = stringArrayResource(id = R.array.precios_tapas)
-
-    var multiplicador = when (tamaño) {
-        "Tapa" -> 1
-        "Media" -> 2
-        "Ración" -> 3
-        else -> 1
-    }
-
-    var resultado = ((precioTapas[indiceActual].toDoubleOrNull() ?: 0.0) * multiplicador)
-    var descuentoNum = (resultado * 0.1)
+    val resultado = bar.precio * multiplicadorDe(tamaño)
+    val descuentoNum = resultado * 0.1
 
     val abrirDialogo: () -> Unit = {
         vegetariana = false
@@ -151,7 +147,6 @@ private fun TuReseñaAbajo(
         meGusta = false
         descuento = false
         reseña = ""
-        mostrarReseña = false
         onLimpiar()
         dialogo = false
         Toast.makeText(contexto, R.string.formulario_limpio, Toast.LENGTH_SHORT).show()
@@ -163,27 +158,24 @@ private fun TuReseñaAbajo(
                 R.string.puntua_la_tapa_antes_de_publicar,
                 Toast.LENGTH_SHORT
             ).show()
-            mostrarReseña = false
         } else {
-            mostrarReseña = true
-            var nuevaReseña = ReseñaPublicada(
-                nombreBar = nombreBares[indiceActual],
-                nombreTapa = tapasBares[indiceActual],
-                precioBase = precioTapas[indiceActual].toDoubleOrNull() ?: 0.0,
-                tamaño = tamaño,
+            val etiquetas = buildList {
+                if (vegetariana) add("vegetariana")
+                if (sinGluten) add("sinGluten")
+                if (picante) add("picante")
+            }.joinToString(",")
+
+            val nuevaReseña = Resena(
+                id = inicial?.id ?: 0,
+                barId = bar.id,
+                fecha = inicial?.fecha ?: System.currentTimeMillis(),
+                tamano = tamaño,
+                precioFinal = if (descuento) resultado - descuentoNum else resultado,
                 puntuacion = puntuacion,
                 calidadPrecio = barraDeslizadora.toInt(),
-                vegetariana = vegetariana,
-                sinGluten = sinGluten,
-                picante = picante,
+                etiquetas = etiquetas,
                 meGusta = meGusta,
-                descuento = descuento,
-                comentario = reseña,
-                precioFinal = if (descuento) {
-                    resultado - descuentoNum
-                } else {
-                    resultado
-                }
+                comentario = reseña
             )
             onPublicar(nuevaReseña)
             Toast.makeText(contexto, R.string.resena_publicada, Toast.LENGTH_SHORT).show()
@@ -481,4 +473,3 @@ private fun BarraCalidadPrecio(
     }
 
 }
-

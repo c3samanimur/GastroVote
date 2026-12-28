@@ -33,5 +33,24 @@ class GastroVoteRepositorio (private val dao : GastroVoteDAO){
 
     val baresEnRuta: Flow<List<BarRuta>> = dao.obtenerBaresEnRuta()
 
+    suspend fun obtenerBar(id: Int): Bar? = dao.obtenerBar(id)
+
+    suspend fun guardarResena(resena: Resena) {
+        if (resena.id == 0L) dao.insertarResena(resena) else dao.actualizarResena(resena)
+    }
+
+    suspend fun comprobarLogros(): List<Logro> {
+        val ahora = System.currentTimeMillis()
+        val resenados = dao.contarBaresResenados()
+        val total = dao.contarBares()
+        val cumplidos = mutableListOf<Int>()
+        if (dao.numResenas() >= 1) cumplidos.add(1)
+        if (resenados >= 3) cumplidos.add(2)
+        if (dao.numFavoritos() >= 3) cumplidos.add(3)
+        if (total > 0 && resenados >= total) cumplidos.add(4)
+        val nuevos = cumplidos.filter { dao.desbloquearLogro(ahora, it) > 0 }
+        return logrosIniciales.filter { it.id in nuevos }
+    }
+
 
 }

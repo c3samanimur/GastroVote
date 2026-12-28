@@ -84,5 +84,8 @@ interface GastroVoteDAO {
 """)
     fun obtenerBaresEnRuta(): Flow<List<BarRuta>>
 
+    @Query("SELECT * FROM bares WHERE id = :id")
+    suspend fun obtenerBar(id: Int): Bar?
+
 
 }
