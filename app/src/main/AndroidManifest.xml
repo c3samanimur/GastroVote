@@ -73,6 +73,18 @@
             android:label="@string/title_activity_ajustes"
             android:theme="@style/Theme.GastroVote"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ResenadosActivity"
+            android:exported="false"
+            android:label="@string/mis_resenas"
+            android:theme="@style/Theme.GastroVote"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".FavoritosActivity"
+            android:exported="false"
+            android:label="@string/favoritos"
+            android:theme="@style/Theme.GastroVote"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

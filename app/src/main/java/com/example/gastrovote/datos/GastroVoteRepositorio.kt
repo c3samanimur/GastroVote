@@ -52,5 +52,8 @@ class GastroVoteRepositorio (private val dao : GastroVoteDAO){
         return logrosIniciales.filter { it.id in nuevos }
     }
 
+    val resenasConBar: Flow<List<ResenaConBar>> = dao.obtenerResenasConBar()
+    val favoritosEnRuta: Flow<List<BarRuta>> = dao.obtenerFavoritos()
+
 
 }

@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.lifecycleScope
 import com.example.gastrovote.componentes.BarraSuperior
@@ -61,8 +62,8 @@ import com.example.gastrovote.worker.programarRecordatorio
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: InicioViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
-        val viewModel: InicioViewModel by viewModels()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         crearCanal(this)
@@ -128,6 +129,22 @@ class MainActivity : ComponentActivity() {
                                             startActivity(Intent.createChooser(enviar, null))
                                         }
                                     )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.mis_resenas)) },
+                                            onClick = {
+                                                menuAbierto = false
+                                                startActivity(Intent(this@MainActivity,
+                                                    ResenadosActivity::class.java))
+                                            }
+                                        )
+
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.favoritos)) },
+                                            onClick = {
+                                                menuAbierto = false
+                                                startActivity(Intent(this@MainActivity, FavoritosActivity::class.java))
+                                            }
+                                        )
                                 }
                             }
                         )

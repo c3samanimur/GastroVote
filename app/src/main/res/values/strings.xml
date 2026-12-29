@@ -198,4 +198,14 @@
     <string translatable="false" name="precio_formato">%.2f €</string>
     <string translatable="false" name="media_formato">★ %.1f</string>
     <string name="sin_valorar">Sin valorar</string>
+    <string name="mis_resenas">Mis reseñas</string>
+    <string name="todos_los_bares">Todos los bares</string>
+    <string name="filtrar_por_bar">Filtrar por bar</string>
+    <string name="sin_resenas">Todavía no hay reseñas</string>
+    <string name="editar">Editar</string>
+    <string name="borrar">Borrar</string>
+    <string name="borrar_no_se_puede_deshacer">Esta acción no se puede deshacer</string>
+    <string name="resena_fecha_puntuacion">%1$s · %2$d ★</string>
+    <string name="favoritos">Favoritos</string>
+    <string name="sin_favoritos">Todavía no tienes bares favoritos</string>
 </resources>

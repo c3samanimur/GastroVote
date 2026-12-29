@@ -87,5 +87,25 @@ interface GastroVoteDAO {
     @Query("SELECT * FROM bares WHERE id = :id")
     suspend fun obtenerBar(id: Int): Bar?
 
+    @Query("""
+        SELECT resenas.*, bares.nombre as nombreBar
+        FROM resenas inner join bares
+        on bares.id = resenas.barId
+        order by resenas.fecha DESC
+    """)
+    fun obtenerResenasConBar(): Flow<List<ResenaConBar>>
+
+    @Query("""
+        SELECT bares.*, AVG(resenas.puntuacion) as media,
+        COUNT(resenas.id) > 0 as resenado
+        FROM bares
+        LEFT JOIN resenas on resenas.barId = bares.id
+        WHERE bares.favorito = 1
+        GROUP BY bares.id
+        ORDER BY bares.id
+    """)
+    fun obtenerFavoritos(): Flow<List<BarRuta>>
+
+
 
 }

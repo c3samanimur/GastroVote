@@ -115,6 +115,15 @@
     <string name="probando_el_recordatorio">Trying the reminder</string>
     <string name="probar_recordatorio">Try reminder</string>
     <string name="sin_valorar">Without rating</string>
-
+    <string name="mis_resenas">My reviews</string>
+    <string name="todos_los_bares">All bars</string>
+    <string name="filtrar_por_bar">Filter by bar</string>
+    <string name="sin_resenas">No reviews yet</string>
+    <string name="editar">Edit</string>
+    <string name="borrar">Delete</string>
+    <string name="borrar_no_se_puede_deshacer">This action cannot be undone</string>
+    <string name="resena_fecha_puntuacion">%1$s · %2$d ★</string>
+    <string name="favoritos">Favourites</string>
+    <string name="sin_favoritos">You have no favourite bars yet</string>
 
 </resources>
