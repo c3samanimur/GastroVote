@@ -8,8 +8,11 @@ import com.example.gastrovote.Claves
 import com.example.gastrovote.datos.BarConResenas
 import com.example.gastrovote.datos.GastroVoteDatabase
 import com.example.gastrovote.datos.GastroVoteRepositorio
+import com.example.gastrovote.datos.Logro
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -38,10 +41,18 @@ class FichaViewModel(
             initialValue = null
         )
 
+    private val _logrosNuevos = MutableStateFlow<List<Logro>>(emptyList())
+    val logrosNuevos: StateFlow<List<Logro>> = _logrosNuevos.asStateFlow()
+
     fun alternarFavorito() {
         val bar = barConResenas.value?.bar ?: return
         viewModelScope.launch {
             repo.actualizarFavorito(!bar.favorito, bar.id)
+            _logrosNuevos.value = repo.comprobarLogros()
         }
+    }
+
+    fun cerrarLogros() {
+        _logrosNuevos.value = emptyList()
     }
 }

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.example.gastrovote.componentes.BarraSuperior
 import com.example.gastrovote.componentes.Conexion
+import com.example.gastrovote.componentes.DialogoLogroGastronomico
 import com.example.gastrovote.componentes.FichaBar
 import com.example.gastrovote.componentes.comprobarTipoConexion
 import com.example.gastrovote.ui.theme.GastroVoteTheme
@@ -64,6 +65,12 @@ class DetalleBarActivity : ComponentActivity() {
                 ) { innerPadding ->
                     val datos by viewModel.barConResenas.collectAsState()
                     val media by viewModel.media.collectAsState()
+
+                    val logrosNuevos by viewModel.logrosNuevos.collectAsState()
+                    if (logrosNuevos.isNotEmpty()) {
+                        DialogoLogroGastronomico(logros = logrosNuevos, cerrarDialogo = {
+                            viewModel.cerrarLogros() })
+                    }
 
                     val bar = datos?.bar ?: return@Scaffold
                     val resenas = datos?.resenas ?: emptyList()
