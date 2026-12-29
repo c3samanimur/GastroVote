@@ -123,4 +123,11 @@
     <string name="mis_logros">Mis logros</string>
     <string name="logro_conseguido_el">Conseguido el %1$s</string>
     <string name="logro_pendiente">Pendiente</string>
+
+    <string name="buscar_bar">Buscar bar o tapa</string>
+    <string name="sin_resultados">No hay bares que coincidan</string>
+    <string name="ordenar">Ordenar</string>
+    <string name="orden_ruta">Orden de la ruta</string>
+    <string name="orden_media">Mejor puntuación</string>
+    <string name="orden_precio">Precio más bajo</string>
 </resources>

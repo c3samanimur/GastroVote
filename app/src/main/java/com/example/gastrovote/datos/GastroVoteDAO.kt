@@ -106,6 +106,22 @@ interface GastroVoteDAO {
     """)
     fun obtenerFavoritos(): Flow<List<BarRuta>>
 
+    @Query(
+        """
+            SELECT bares.*, AVG(resenas.puntuacion) AS media,
+           COUNT(resenas.id) > 0 AS resenado
+           FROM bares LEFT JOIN resenas ON
+           resenas.barId = bares.id
+           where bares.nombre LIKE '%' || :texto || '%' OR 
+           bares.tapa LIKE '%' || :texto || '%' 
+           GROUP BY bares.id
+           ORDER BY bares.id
+        """
+    )
+    fun filtrarBarNombre(texto: String): Flow<List<BarRuta>>
+
+
+
 
 
 }

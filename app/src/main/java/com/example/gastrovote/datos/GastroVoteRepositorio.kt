@@ -55,5 +55,9 @@ class GastroVoteRepositorio (private val dao : GastroVoteDAO){
     val resenasConBar: Flow<List<ResenaConBar>> = dao.obtenerResenasConBar()
     val favoritosEnRuta: Flow<List<BarRuta>> = dao.obtenerFavoritos()
 
+    fun filtrarBarNombre(texto: String): Flow<List<BarRuta>> = dao.filtrarBarNombre(texto)
+
+
+
 
 }

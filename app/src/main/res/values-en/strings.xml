@@ -120,4 +120,11 @@
     <string name="logro_conseguido_el">Unlocked on %1$s</string>
     <string name="logro_pendiente">Locked</string>
 
+    <string name="buscar_bar">Search bar or tapa</string>
+    <string name="sin_resultados">No matching bars</string>
+    <string name="ordenar">Sort</string>
+    <string name="orden_ruta">Route order</string>
+    <string name="orden_media">Best rated</string>
+    <string name="orden_precio">Lowest price</string>
+
 </resources>
