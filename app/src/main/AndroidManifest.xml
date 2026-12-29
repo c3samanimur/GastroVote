@@ -85,6 +85,12 @@
             android:label="@string/favoritos"
             android:theme="@style/Theme.GastroVote"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".LogrosActivity"
+            android:exported="false"
+            android:label="@string/mis_logros"
+            android:theme="@style/Theme.GastroVote"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

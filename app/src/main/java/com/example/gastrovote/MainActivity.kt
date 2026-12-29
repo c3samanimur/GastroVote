@@ -60,6 +60,7 @@ import com.example.gastrovote.ui.theme.GastroVoteTheme
 import com.example.gastrovote.vista.InicioViewModel
 import com.example.gastrovote.worker.programarRecordatorio
 import kotlinx.coroutines.launch
+import kotlinx.serialization.descriptors.PrimitiveKind
 
 class MainActivity : ComponentActivity() {
     private val viewModel: InicioViewModel by viewModels()
@@ -143,6 +144,14 @@ class MainActivity : ComponentActivity() {
                                             onClick = {
                                                 menuAbierto = false
                                                 startActivity(Intent(this@MainActivity, FavoritosActivity::class.java))
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = {Text(stringResource(R.string.mis_logros))},
+                                            onClick = {
+                                                menuAbierto = false
+                                                startActivity(Intent(this@MainActivity,
+                                                    LogrosActivity::class.java))
                                             }
                                         )
                                 }
