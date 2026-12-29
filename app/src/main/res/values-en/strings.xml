@@ -59,16 +59,7 @@
     <string name="logro_aceptar">Great!</string>
     <string name="ver_la_ruta">SEE THE ROUTE</string>
 
-        <string-array name="descripciones_tapas">
-            <item>Donut-shaped bread ring with Russian salad and anchovy</item>
-            <item>Tender octopus with Vera paprika and olive oil</item>
-            <item>Mini version of the traditional marinera with anchovy</item>
-            <item>Crispy golden battered prawns</item>
-            <item>Tuna and potato seafarer\'s stew</item>
-            <item>Creamy Iberian ham croquette</item>
-            <item>Tender pork loin with melted cheese on rustic bread</item>
-            <item>Traditional Murcian stew of dried broad beans with ham and chorizo</item>
-        </string-array>
+
 
     <string name="titulo_ruta">The route</string>
     <string name="titulo_ficha">Bar details</string>

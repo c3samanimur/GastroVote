@@ -1,7 +1,6 @@
 package com.example.gastrovote
 
 object Claves{
-    const val EXTRA_INDICE_BAR = "com.example.gastrovote.EXTRA_INDICE_BAR"
 
     const val PREFS_FICHERO = "gastrovote_prefs"
     const val PREF_NOMBRE = "nombre_usuario"

@@ -45,7 +45,7 @@ fun mostrarNotificacion(context: Context, id: Int, texto: String, indiceBar: Int
     }
 
     val intent = Intent(context, DetalleBarActivity::class.java).apply {
-        putExtra(Claves.EXTRA_INDICE_BAR, indiceBar)
+        putExtra(Claves.EXTRA_BAR, indiceBar)
     }
     val pendingIntent = PendingIntent.getActivity(
         context, id, intent,
