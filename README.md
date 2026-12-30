@@ -260,8 +260,183 @@ Notificación «¡Reseña publicada!» ──(PendingIntent)──▶ DetalleBar
 - **Etiqueta:** `entrega2`
 - **Release:** `Entrega 2 – UT3`
 
+## 7. Entrega 3 — UT4
 
-## 7. Cómo ejecutar GastroVote
+### 7.1. Objetivo
+
+En esta entrega GastroVote guarda todos sus datos en una base de datos local con **Room**. Los bares se cargan desde `assets/bares.json` en la primera ejecución. Las reseñas, los favoritos y los logros se guardan en la base de datos y se conservan al cerrar la app. Se añaden las pantallas **Mis reseñas**, **Favoritos** y **Mis logros**, y un **recordatorio diario con WorkManager**.
+
+### 7.2. Arquitectura
+
+```
+Pantalla (Activity + Composables)
+        │  collectAsState()
+        ▼
+ViewModel (AndroidViewModel, StateFlow + viewModelScope)
+        │
+        ▼
+GastroVoteRepositorio
+        │
+        ▼
+GastroVoteDAO  ──▶  Room (gastrovote.db)
+```
+
+- Cada pantalla tiene su `AndroidViewModel`. Las pantallas no acceden nunca al repositorio ni al DAO.
+- Las lecturas que pinta una pantalla devuelven `Flow`, y el ViewModel las convierte en `StateFlow` con `stateIn`. Así, cualquier cambio en la base de datos actualiza la pantalla sola.
+- Las escrituras son funciones `suspend` que se lanzan con `viewModelScope.launch`. No se usa `allowMainThreadQueries()`.
+- `GastroVoteDatabase` es un **Singleton** (`getInstance()` con `@Volatile` y `synchronized`).
+
+### 7.3. Esquema de la base de datos
+
+Base de datos `gastrovote.db`, versión 1.
+
+**Tabla `bares`**
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | Int | Clave primaria |
+| `nombre` | String | |
+| `tapa` | String | |
+| `descripcion` | String | |
+| `precio` | Double | Precio de la tapa |
+| `direccion` | String | |
+| `telefono` | String | |
+| `web` | String | |
+| `favorito` | Boolean | `false` por defecto |
+
+**Tabla `resenas`**
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | Long | Clave primaria autogenerada |
+| `barId` | Int | Clave ajena → `bares.id` (`ON DELETE CASCADE`), con índice |
+| `fecha` | Long | Milisegundos desde 1970 |
+| `tamano` | String | Tapa, media ración o ración |
+| `precioFinal` | Double | Con el multiplicador y el descuento aplicados |
+| `puntuacion` | Int | 1 a 5 estrellas |
+| `calidadPrecio` | Int | 0 a 10 |
+| `etiquetas` | String | Vegetariana, sin gluten, picante |
+| `meGusta` | Boolean | |
+| `comentario` | String | |
+
+**Tabla `logros`**
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | Int | Clave primaria |
+| `nombre` | String | |
+| `descripcion` | String | |
+| `conseguido` | Boolean | `false` por defecto |
+| `fecha` | Long? | Fecha en que se consiguió, `null` si está pendiente |
+
+**Relación**
+
+```
+bares (1) ────────< (N) resenas
+   id                    barId  (FK, ON DELETE CASCADE)
+```
+
+Un bar tiene varias reseñas y cada reseña pertenece a un único bar. La tabla `logros` no se relaciona con las demás.
+
+**Clases de resultado (no son tablas)**
+
+| Clase | Para qué | Cómo |
+|---|---|---|
+| `BarConResenas` | Ficha: un bar con todas sus reseñas | `@Embedded` + `@Relation` + `@Transaction` |
+| `BarRuta` | Ruta y Favoritos: bar, media y si está reseñado | `LEFT JOIN` + `GROUP BY` + `AVG` + `COUNT` |
+| `ResenaConBar` | Mis reseñas: reseña con el nombre del bar | `INNER JOIN` |
+
+### 7.4. Pantallas nuevas y cambios
+
+```
+MainActivity ──▶ RutaActivity ──▶ DetalleBarActivity ──▶ ResenaActivity (nueva o editar)
+   │
+   └─ menú ⋮ ─▶ Mis reseñas ──▶ editar (ResenaActivity con su id) · borrar (diálogo)
+             ─▶ Favoritos ──▶ DetalleBarActivity
+             ─▶ Mis logros
+             ─▶ Ajustes · Acerca de · Compartir
+
+Notificación del recordatorio ──(PendingIntent)──▶ RutaActivity
+```
+
+| Pantalla | Contenido |
+|---|---|
+| Inicio | Progreso de la ruta calculado en la base de datos (`COUNT(DISTINCT barId)`). |
+| Ruta | `LazyColumn` con los 8 bares, su puntuación media, ✓ si está reseñado y ♥ si es favorito. |
+| Ficha | Datos del bar, media, botón de favorito guardado en la base de datos y lista de sus reseñas. |
+| Nueva reseña | Inserta una reseña nueva o, si llega con el id de una reseña, la carga y la actualiza. |
+| **Mis reseñas** | `LazyColumn` con todas las reseñas, de la más reciente a la más antigua. Arriba, un `ExposedDropdownMenuBox` con «Todos los bares» y los 8 bares para filtrar. Al mantener pulsada una reseña (`combinedClickable` + `DropdownMenu`) se puede editar o borrar; el borrado pide confirmación con un `AlertDialog`. |
+| **Favoritos** | Los bares marcados como favoritos, con la misma tarjeta de la Ruta. |
+| **Mis logros** | `LazyVerticalGrid` de 2 columnas. Los conseguidos, en color y con su fecha; los pendientes, en gris. |
+
+### 7.5. Cómo se ha implementado
+
+- **Carga inicial** (`datos/CargaInicial.kt`): si la tabla `bares` está vacía, se lee `bares.json` con `org.json` en `Dispatchers.IO` y se insertan los 8 bares y los 4 logros.
+- **Puntuación media y progreso:** consultas con `AVG(puntuacion)` y `COUNT(DISTINCT barId)`.
+- **Favoritos:** `UPDATE bares SET favorito = :favorito WHERE id = :barId`.
+- **Logros:** `comprobarLogros()` en el repositorio, que se llama al publicar o borrar una reseña y al marcar un favorito. Usa consultas de recuento y desbloquea cada logro con `UPDATE ... WHERE conseguido = 0`, para que un logro solo se anuncie una vez.
+
+| Logro | Condición |
+|---|---|
+| Primer bocado | Publicar la primera reseña |
+| Crítico gastronómico | Reseñar 3 bares distintos |
+| Corazón tapero | Marcar 3 bares como favoritos |
+| Ruta completada | Reseñar los 8 bares |
+
+- **Recordatorio** (`worker/RecordatorioWorker.kt`): `CoroutineWorker` programado al abrir la app con `PeriodicWorkRequestBuilder(1, TimeUnit.DAYS)` y `enqueueUniquePeriodicWork(KEEP)`, con la restricción `setRequiresBatteryNotLow(true)`. Si quedan bares por reseñar y las notificaciones están activadas, muestra «Te quedan N bares de la ruta. ¡Ánimo!». En Ajustes, el botón «Probar recordatorio» lanza el mismo trabajo una vez con `OneTimeWorkRequest`.
+- **SharedPreferences:** solo guarda el nombre del usuario y si las notificaciones están activadas. Se han quitado los `string-array` y las preferencias de reseñados y favoritos.
+
+### 7.6. Pruebas realizadas
+
+| # | Situación | Cómo se ha probado | Resultado esperado | Resultado | Observaciones |
+|---|---|---|---|---|---|
+| 1 | Primera ejecución | Desinstalar ▸ instalar ▸ abrir | Se cargan los 8 bares y los 4 logros pendientes | | |
+| 2.1 | Publicar | Escribir una reseña en un bar | Sale en la ficha y en Mis reseñas; cambian la media y el progreso | | |
+| 2.2 | Editar | Mis reseñas ▸ mantener pulsada ▸ Editar ▸ cambiar puntuación | La reseña y la media se actualizan | | |
+| 2.3 | Borrar | Mis reseñas ▸ mantener pulsada ▸ Borrar ▸ Cancelar / Sí, borrar | Con Cancelar no cambia nada; con Sí, desaparece y la media se recalcula | | |
+| 3 | Filtrar | Elegir un bar en el desplegable ▸ volver a «Todos los bares» | Solo salen las de ese bar; después vuelven todas | | |
+| 4 | Cerrar y abrir | Reseñas, favoritos y logros ▸ cerrar desde recientes ▸ abrir | Todo sigue igual | | |
+| 5.1 | Logro Primer bocado | Publicar la primera reseña | Diálogo del logro y logro con fecha en Mis logros | | |
+| 5.2 | Logro Crítico gastronómico | Reseñar 3 bares distintos | Diálogo del logro | | |
+| 5.3 | Logro Corazón tapero | Marcar 3 favoritos | Diálogo del logro | | |
+| 5.4 | Logro Ruta completada | Reseñar los 8 bares | Diálogo del logro | | |
+| 6 | Database Inspector | View ▸ Tool Windows ▸ App Inspection | Se ven las tablas `bares`, `resenas` y `logros` con sus datos | | Captura en 7.7 |
+| 7.1 | Recordatorio activado | Ajustes ▸ notificaciones activadas ▸ Probar recordatorio | «Te quedan N bares de la ruta. ¡Ánimo!» con el N correcto | | |
+| 7.2 | Recordatorio desactivado | Ajustes ▸ notificaciones desactivadas ▸ Probar recordatorio | No aparece ninguna notificación | | |
+
+### 7.7. Capturas de pantalla
+
+| Ruta | Ficha | Mis reseñas | Filtro por bar |
+|---|---|---|---|
+| <img src="capturas/e3_ruta.png" width="200"> | <img src="capturas/e3_ficha.png" width="200"> | <img src="capturas/e3_mis_resenas.png" width="200"> | <img src="capturas/e3_filtro.png" width="200"> |
+
+| Editar o borrar | Confirmar borrado | Favoritos | Mis logros |
+|---|---|---|---|
+| <img src="capturas/e3_menu_resena.png" width="200"> | <img src="capturas/e3_borrar.png" width="200"> | <img src="capturas/e3_favoritos.png" width="200"> | <img src="capturas/e3_logros.png" width="200"> |
+
+| Logro desbloqueado | Recordatorio | Buscador | Deshacer borrado |
+|---|---|---|---|
+| <img src="capturas/e3_logro.png" width="200"> | <img src="capturas/e3_recordatorio.png" width="200"> | <img src="capturas/e3_buscador.png" width="200"> | <img src="capturas/e3_deshacer.png" width="200"> |
+
+**Database Inspector**
+
+<img src="capturas/e3_database_inspector.png" width="700">
+
+### 7.8. Ampliaciones opcionales
+
+- **Buscador en la Ruta.** Un campo de texto filtra los bares por nombre o tapa con una consulta `LIKE '%' || :texto || '%'` en el DAO.
+- **Ordenar la Ruta.** Desde el icono de la barra superior se elige el orden de la ruta, la mejor puntuación media o el precio más bajo.
+- **Deslizar para borrar con deshacer.** En Mis reseñas, al deslizar una tarjeta hacia la izquierda (`SwipeToDismissBox`) se borra la reseña y aparece un `Snackbar` con «Deshacer», que la vuelve a insertar con su mismo id.
+- **La notificación abre la Ruta.** Al tocar el recordatorio se abre `RutaActivity` mediante un `PendingIntent`.
+
+### 7.9. Control de versiones
+
+- **Rama de desarrollo:** `entrega3`, fusionada en `master` al terminar.
+- **Etiqueta:** `entrega3`
+- **Release:** `Entrega 3 – UT4`
+
+
+## 8. Cómo ejecutar GastroVote
 
 1. Clonar el repositorio.
 2. Abrir el proyecto desde Android Studio.
@@ -269,7 +444,7 @@ Notificación «¡Reseña publicada!» ──(PendingIntent)──▶ DetalleBar
 4. Seleccionar un emulador o dispositivo Android compatible.
 5. Ejecutar la aplicación.
 
-## 8. Mejoras futuras
+## 9. Mejoras futuras
 
 Como posibles ampliaciones se contempla:
 
