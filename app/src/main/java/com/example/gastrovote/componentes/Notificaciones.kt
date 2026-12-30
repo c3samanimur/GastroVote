@@ -14,6 +14,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.example.gastrovote.DetalleBarActivity
+import com.example.gastrovote.MainActivity
+import com.example.gastrovote.RutaActivity
 
 fun crearCanal(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -24,6 +26,13 @@ fun crearCanal(context: Context) {
         )
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(canal)
+
+        val recordatorios = NotificationChannel(
+            Claves.CANAL_RECORDATORIOS,
+            context.getString(R.string.canal_recordatorios_nombre),
+            NotificationManager.IMPORTANCE_DEFAULT
+        )
+        manager.createNotificationChannel(recordatorios)
     }
 }
 
@@ -36,7 +45,7 @@ fun mostrarNotificacion(context: Context, id: Int, texto: String, indiceBar: Int
     }
 
     val intent = Intent(context, DetalleBarActivity::class.java).apply {
-        putExtra(Claves.EXTRA_INDICE_BAR, indiceBar)
+        putExtra(Claves.EXTRA_BAR, indiceBar)
     }
     val pendingIntent = PendingIntent.getActivity(
         context, id, intent,
@@ -52,4 +61,28 @@ fun mostrarNotificacion(context: Context, id: Int, texto: String, indiceBar: Int
         .build()
 
     NotificationManagerCompat.from(context).notify(id, notificacion)
+}
+
+fun mostrarRecordatorios(context: Context, sinResenar: Int){
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+        != PackageManager.PERMISSION_GRANTED
+    ) {
+        return
+    }
+    val intent = Intent(context, RutaActivity::class.java)
+    val pendingIntent = PendingIntent.getActivity(
+        context, Claves.ID_NOTIFICACION_RESULTADO, intent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val notificacion = NotificationCompat.Builder(context, Claves.CANAL_RECORDATORIOS)
+        .setSmallIcon(R.drawable.outline_restaurant_24)
+        .setContentTitle(context.getString(R.string.gastrovote))
+        .setContentText(context.getString(R.string.recordatorio_texto, sinResenar))
+        .setContentIntent(pendingIntent)
+        .setAutoCancel(true)
+        .build()
+
+    NotificationManagerCompat.from(context).notify(Claves.ID_NOTIFICACION_RESULTADO, notificacion)
 }

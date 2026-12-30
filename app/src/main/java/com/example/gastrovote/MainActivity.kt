@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,26 +40,40 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.lifecycleScope
 import com.example.gastrovote.componentes.BarraSuperior
 import com.example.gastrovote.componentes.Cabecera
 import com.example.gastrovote.componentes.Conexion
 import com.example.gastrovote.componentes.comprobarTipoConexion
 import com.example.gastrovote.componentes.crearCanal
 import com.example.gastrovote.componentes.leerNombre
-import com.example.gastrovote.componentes.leerResenados
+import com.example.gastrovote.datos.GastroVoteDatabase
+import com.example.gastrovote.datos.GastroVoteRepositorio
+import com.example.gastrovote.datos.cargarDatosIniciales
 import com.example.gastrovote.ui.theme.GastroVoteTheme
+import com.example.gastrovote.vista.InicioViewModel
+import com.example.gastrovote.worker.programarRecordatorio
+import kotlinx.coroutines.launch
+import kotlinx.serialization.descriptors.PrimitiveKind
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: InicioViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         crearCanal(this)
+        programarRecordatorio(this)
+        lifecycleScope.launch {
+            val bd = GastroVoteDatabase.getInstance(applicationContext)
+            val repo = GastroVoteRepositorio(bd.gastrovoteDao())
+            cargarDatosIniciales(applicationContext, repo)
+        }
         setContent {
             GastroVoteTheme {
                 var menuAbierto by remember { mutableStateOf(false) }
@@ -114,12 +130,42 @@ class MainActivity : ComponentActivity() {
                                             startActivity(Intent.createChooser(enviar, null))
                                         }
                                     )
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.mis_resenas)) },
+                                            onClick = {
+                                                menuAbierto = false
+                                                startActivity(Intent(this@MainActivity,
+                                                    ResenadosActivity::class.java))
+                                            }
+                                        )
+
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.favoritos)) },
+                                            onClick = {
+                                                menuAbierto = false
+                                                startActivity(Intent(this@MainActivity, FavoritosActivity::class.java))
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = {Text(stringResource(R.string.mis_logros))},
+                                            onClick = {
+                                                menuAbierto = false
+                                                startActivity(Intent(this@MainActivity,
+                                                    LogrosActivity::class.java))
+                                            }
+                                        )
                                 }
                             }
                         )
                     }
                 ) { innerPadding ->
-                    Pantalla(modifier = Modifier.padding(innerPadding))
+                    val resenados by viewModel.resenadosActualmente.collectAsState()
+                    val total by viewModel.totalResenados.collectAsState()
+                    Pantalla(
+                        modifier = Modifier.padding(innerPadding),
+                        baresResenados = resenados,
+                        totalBares = total
+                    )
                 }
                 if (mostrarAcercaDe) {
                     AlertDialog(
@@ -139,14 +185,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Pantalla(modifier: Modifier) {
+fun Pantalla(modifier: Modifier, baresResenados: Int, totalBares: Int) {
         val contexto = LocalContext.current
-        val totalBares = stringArrayResource(R.array.nombres_bares).size
-        var baresResenados by remember { mutableStateOf(leerResenados(contexto).size) }
         var nombreUsuario by remember { mutableStateOf(leerNombre(contexto)) }
 
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-            baresResenados = leerResenados(contexto).size
             nombreUsuario = leerNombre(contexto)
         }
         val conexion = remember { comprobarTipoConexion(contexto) }
@@ -173,7 +216,7 @@ fun Pantalla(modifier: Modifier) {
                     fontWeight = FontWeight.ExtraBold
                 )
                 LinearProgressIndicator(
-                    progress = { baresResenados.toFloat() / totalBares },
+                    progress = { if (totalBares > 0) baresResenados.toFloat() / totalBares else 0f },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Button(

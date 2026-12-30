@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "nombre": "El Extremeño",
+    "tapa": "Marinera",
+    "descripcion": "Rosquilla con ensaladilla y anchoa",
+    "precio": 2.50,
+    "direccion": "Plaza de las Flores, Murcia",
+    "telefono": "968000001",
+    "web": "https://www.google.com/search?q=El+Extremeño+Murcia"
+  },
+  {
+    "id": 2,
+    "nombre": "Venta el olivo",
+    "tapa": "Pulpo a la gallega",
+    "descripcion": "Pulpo tierno con pimentón de la Vera y aceite de oliva",
+    "precio": 4.00,
+    "direccion": "Calle Trapería, Murcia",
+    "telefono": "968000002",
+    "web": "https://www.google.com/search?q=Venta+el+olivo+Murcia"
+  },
+  {
+    "id": 3,
+    "nombre": "Ponencias",
+    "tapa": "Marinerito",
+    "descripcion": "Versión mini de la tradicional marinera con boquerón",
+    "precio": 2.20,
+    "direccion": "Plaza de Santo Domingo, Murcia",
+    "telefono": "968000003",
+    "web": "https://www.google.com/search?q=Cerveceria+Ponencias+Murcia"
+  },
+  {
+    "id": 4,
+    "nombre": "La voz negra",
+    "tapa": "Caballitos",
+    "descripcion": "Gambas en gabardina crujientes y doradas",
+    "precio": 2.80,
+    "direccion": "Calle Platería, Murcia",
+    "telefono": "968000004",
+    "web": "https://www.google.com/search?q=La+voz+negra+Murcia"
+  },
+  {
+    "id": 5,
+    "nombre": "La cavalica",
+    "tapa": "Marmitako",
+    "descripcion": "Guiso marinero de bonito con patatas",
+    "precio": 3.50,
+    "direccion": "Plaza de Romea, Murcia",
+    "telefono": "968000005",
+    "web": "https://www.google.com/search?q=La+cavalica+Murcia"
+  },
+  {
+    "id": 6,
+    "nombre": "Rincón de Lola",
+    "tapa": "Croqueta casera",
+    "descripcion": "Croqueta cremosa de jamón ibérico",
+    "precio": 1.80,
+    "direccion": "Plaza del Cardenal Belluga, Murcia",
+    "telefono": "968000006",
+    "web": "https://www.google.com/search?q=Rincón+de+Lola+Murcia"
+  },
+  {
+    "id": 7,
+    "nombre": "Cervecería Antonio",
+    "tapa": "Montadito de lomo",
+    "descripcion": "Lomo tierno con queso fundido en pan rústico",
+    "precio": 3.00,
+    "direccion": "Gran Vía Escultor Salzillo, Murcia",
+    "telefono": "968000007",
+    "web": "https://www.google.com/search?q=Cervecería+Antonio+Murcia"
+  },
+  {
+    "id": 8,
+    "nombre": "Bar las Mellizas",
+    "tapa": "Michirones",
+    "descripcion": "Guiso tradicional murciano de habas secas con jamón y chorizo",
+    "precio": 3.20,
+    "direccion": "Plaza de San Juan, Murcia",
+    "telefono": "968000008",
+    "web": "https://www.google.com/search?q=Bar+las+Mellizas+Murcia"
+  }
+]

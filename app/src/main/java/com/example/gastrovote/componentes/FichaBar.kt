@@ -27,16 +27,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.gastrovote.R
+import kotlin.math.roundToInt
 
 @Composable
-fun FichaBar(tapaBar: String,
-             descripcionTapa: String,
-             precioTapa: Double,
-             puntuacion: Int,
-             esFav: Boolean,
-             onAlternarFav: () -> Unit
-             ){
-
+fun FichaBar(
+    tapaBar: String,
+    descripcionTapa: String,
+    precioTapa: Double,
+    media: Double?,
+    esFav: Boolean,
+    onAlternarFav: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -46,7 +47,7 @@ fun FichaBar(tapaBar: String,
                 color = MaterialTheme.colorScheme.primary,
                 shape = RoundedCornerShape(16.dp)
             ),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {
         Column(
@@ -67,11 +68,7 @@ fun FichaBar(tapaBar: String,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(
-                    onClick = {
-                        onAlternarFav()
-                    }
-                ) {
+                IconButton(onClick = onAlternarFav) {
                     Icon(
                         imageVector = if (esFav) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
                         contentDescription = stringResource(R.string.te_ha_gustado),
@@ -80,31 +77,21 @@ fun FichaBar(tapaBar: String,
                     )
                 }
             }
-
-
             Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    descripcionTapa
-                )
-
-            }
+            Text(descripcionTapa)
             Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    stringResource(R.string.precio_ficha, precioTapa)
-                )
-                FilaEstrellas(puntuacion = puntuacion)
-
-
+                Text(stringResource(R.string.precio_ficha, precioTapa))
+                if (media == null) {
+                    Text(stringResource(R.string.sin_valorar))
+                } else {
+                    FilaEstrellas(puntuacion = media.roundToInt())
+                }
             }
         }
     }
-
 }

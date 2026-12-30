@@ -27,12 +27,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import com.example.gastrovote.componentes.BarraSuperior
+import com.example.gastrovote.componentes.crearCanal
 import com.example.gastrovote.componentes.guardarNombre
 import com.example.gastrovote.componentes.guardarNoti
 import com.example.gastrovote.componentes.leerNombre
 import com.example.gastrovote.componentes.leerNoti
+import com.example.gastrovote.componentes.mostrarRecordatorios
 import com.example.gastrovote.ui.theme.GastroVoteTheme
+import com.example.gastrovote.worker.RecordatorioWorker
 
 class AjustesActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,6 +100,18 @@ class AjustesActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.guardar_nombre))
+                        }
+
+                        Button(
+                            onClick = {
+                                val peticion = OneTimeWorkRequestBuilder<RecordatorioWorker>().build()
+                                WorkManager.getInstance(context).enqueue(peticion)
+                                Toast.makeText(context,
+                                    getString(R.string.probando_el_recordatorio), Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.probar_recordatorio))
                         }
                     }
                 }
