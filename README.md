@@ -383,26 +383,26 @@ Notificación del recordatorio ──(PendingIntent)──▶ RutaActivity
 | Corazón tapero | Marcar 3 bares como favoritos |
 | Ruta completada | Reseñar los 8 bares |
 
-- **Recordatorio** (`worker/RecordatorioWorker.kt`): `CoroutineWorker` programado al abrir la app con `PeriodicWorkRequestBuilder(1, TimeUnit.DAYS)` y `enqueueUniquePeriodicWork(KEEP)`, con la restricción `setRequiresBatteryNotLow(true)`. Si quedan bares por reseñar y las notificaciones están activadas, muestra «Te quedan N bares de la ruta. ¡Ánimo!». En Ajustes, el botón «Probar recordatorio» lanza el mismo trabajo una vez con `OneTimeWorkRequest`.
+- **Recordatorio** (`worker/RecordatorioWorker.kt`): `CoroutineWorker` programado al abrir la app con `PeriodicWorkRequestBuilder(1, TimeUnit.DAYS)` y `enqueueUniquePeriodicWork(KEEP)`, con la restricción `setRequiresBatteryNotLow(true)`. Si quedan bares por reseñar y las notificaciones están activadas, muestra «Te quedan N bares por probar. ¿Hoy cae alguno?». En Ajustes, el botón «Probar recordatorio» lanza el mismo trabajo una vez con `OneTimeWorkRequest`.
 - **SharedPreferences:** solo guarda el nombre del usuario y si las notificaciones están activadas. Se han quitado los `string-array` y las preferencias de reseñados y favoritos.
 
 ### 7.6. Pruebas realizadas
 
 | # | Situación | Cómo se ha probado | Resultado esperado | Resultado | Observaciones |
 |---|---|---|---|---|---|
-| 1 | Primera ejecución | Desinstalar ▸ instalar ▸ abrir | Se cargan los 8 bares y los 4 logros pendientes | | |
-| 2.1 | Publicar | Escribir una reseña en un bar | Sale en la ficha y en Mis reseñas; cambian la media y el progreso | | |
-| 2.2 | Editar | Mis reseñas ▸ mantener pulsada ▸ Editar ▸ cambiar puntuación | La reseña y la media se actualizan | | |
-| 2.3 | Borrar | Mis reseñas ▸ mantener pulsada ▸ Borrar ▸ Cancelar / Sí, borrar | Con Cancelar no cambia nada; con Sí, desaparece y la media se recalcula | | |
-| 3 | Filtrar | Elegir un bar en el desplegable ▸ volver a «Todos los bares» | Solo salen las de ese bar; después vuelven todas | | |
-| 4 | Cerrar y abrir | Reseñas, favoritos y logros ▸ cerrar desde recientes ▸ abrir | Todo sigue igual | | |
-| 5.1 | Logro Primer bocado | Publicar la primera reseña | Diálogo del logro y logro con fecha en Mis logros | | |
-| 5.2 | Logro Crítico gastronómico | Reseñar 3 bares distintos | Diálogo del logro | | |
-| 5.3 | Logro Corazón tapero | Marcar 3 favoritos | Diálogo del logro | | |
-| 5.4 | Logro Ruta completada | Reseñar los 8 bares | Diálogo del logro | | |
-| 6 | Database Inspector | View ▸ Tool Windows ▸ App Inspection | Se ven las tablas `bares`, `resenas` y `logros` con sus datos | | Captura en 7.7 |
-| 7.1 | Recordatorio activado | Ajustes ▸ notificaciones activadas ▸ Probar recordatorio | «Te quedan N bares de la ruta. ¡Ánimo!» con el N correcto | | |
-| 7.2 | Recordatorio desactivado | Ajustes ▸ notificaciones desactivadas ▸ Probar recordatorio | No aparece ninguna notificación | | |
+| 1 | Primera ejecución | Desinstalar ▸ instalar ▸ abrir | Se cargan los 8 bares y los 4 logros pendientes | Correcto | |
+| 2.1 | Publicar | Escribir una reseña en un bar | Sale en la ficha y en Mis reseñas; cambian la media y el progreso | Correcto | |
+| 2.2 | Editar | Mis reseñas ▸ mantener pulsada ▸ Editar ▸ cambiar puntuación | La reseña y la media se actualizan | Correcto | |
+| 2.3 | Borrar | Mis reseñas ▸ mantener pulsada ▸ Borrar ▸ Cancelar / Sí, borrar | Con Cancelar no cambia nada; con Sí, desaparece y la media se recalcula | Correcto | |
+| 3 | Filtrar | Elegir un bar en el desplegable ▸ volver a «Todos los bares» | Solo salen las de ese bar; después vuelven todas | Correcto | |
+| 4 | Cerrar y abrir | Reseñas, favoritos y logros ▸ cerrar desde recientes ▸ abrir | Todo sigue igual | Correcto | |
+| 5.1 | Logro Primer bocado | Publicar la primera reseña | Diálogo del logro y logro con fecha en Mis logros | Correcto | |
+| 5.2 | Logro Crítico gastronómico | Reseñar 3 bares distintos | Diálogo del logro | Correcto | |
+| 5.3 | Logro Corazón tapero | Marcar 3 favoritos | Diálogo del logro | Correcto | |
+| 5.4 | Logro Ruta completada | Reseñar los 8 bares | Diálogo del logro | Correcto | |
+| 6 | Database Inspector | View ▸ Tool Windows ▸ App Inspection | Se ven las tablas `bares`, `resenas` y `logros` con sus datos | Correcto | Captura en 7.7 |
+| 7.1 | Recordatorio activado | Ajustes ▸ notificaciones activadas ▸ Probar recordatorio | «Te quedan N bares por probar. ¿Hoy cae alguno?» con el N correcto | Correcto | |
+| 7.2 | Recordatorio desactivado | Ajustes ▸ notificaciones desactivadas ▸ Probar recordatorio | No aparece ninguna notificación | Correcto | |
 
 ### 7.7. Capturas de pantalla
 
@@ -448,6 +448,6 @@ Notificación del recordatorio ──(PendingIntent)──▶ RutaActivity
 
 Como posibles ampliaciones se contempla:
 
-- Reorganizar el proyecto siguiendo la arquitectura MVVM.
-- Incorporar persistencia de datos.
-- Añadir nuevas funcionalidades de consulta y valoración de tapas.
+- Sincronizar las reseñas con un servidor para compartirlas entre usuarios.
+- Añadir fotos de las tapas a las reseñas.
+- Mostrar los bares de la ruta en un mapa.
