@@ -130,4 +130,7 @@
     <string name="orden_ruta">Orden de la ruta</string>
     <string name="orden_media">Mejor puntuación</string>
     <string name="orden_precio">Precio más bajo</string>
+
+    <string name="resena_borrada">Reseña borrada</string>
+    <string name="deshacer">Deshacer</string>
 </resources>

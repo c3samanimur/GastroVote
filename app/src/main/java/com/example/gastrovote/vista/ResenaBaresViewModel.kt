@@ -46,4 +46,10 @@ class MisResenasViewModel(application: Application) : AndroidViewModel(applicati
             repo.comprobarLogros()
         }
     }
+    fun restaurar(resena: Resena) {
+        viewModelScope.launch {
+            repo.insertarResena(resena)
+            repo.comprobarLogros()
+        }
+    }
 }

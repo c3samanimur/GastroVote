@@ -127,4 +127,7 @@
     <string name="orden_media">Best rated</string>
     <string name="orden_precio">Lowest price</string>
 
+    <string name="resena_borrada">Review deleted</string>
+    <string name="deshacer">Undo</string>
+
 </resources>
